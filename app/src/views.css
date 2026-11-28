@@ -112,11 +112,12 @@
 .pv-fact-link:is(:hover, :focus-visible) .pv-corner svg,
 .pv-resource-link:is(:hover, :focus-visible) .pv-corner svg { translate: 2px -2px; }
 .pv-fact-value {
-  font-size: clamp(1.7rem, 3.1vw, 2.95rem);
+  font-size: clamp(1.48rem, 2.55vw, 2.65rem);
   font-weight: 820;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.072em;
-  line-height: 1;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 .pv-fact-note { line-height: 1.35; color: var(--pv-muted); font-size: .76rem; font-weight: 610; }
 
@@ -311,6 +312,7 @@
 .pv-project-details dt { display: flex; align-items: center; gap: 7px; color: var(--pv-muted); }
 .pv-project-details dd { margin: 0; text-align: right; font-weight: 760; }
 .pv-project-details > a { justify-self: start; }
+.pv-details-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
 .pv-about-bio p { max-width: 66ch; line-height: 1.75; }
 .pv-about-avatar {
@@ -359,7 +361,7 @@
   .pv-fact-heading .pv-mark, .pv-fact-heading .pv-corner { min-width: 23px; width: 23px; height: 23px; }
   .pv-fact-heading svg { width: 12px; }
   .pv-fact-heading .pv-mark { border-radius: 7px; }
-  .pv-fact-value { font-size: 1.73rem; }
+  .pv-fact-value { font-size: 1.38rem; }
   .pv-fact-note { font-size: .66rem; }
   .portfolio-view .pv-featured { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .pv-feature-image .pv-image-link img { max-height: 230px; object-position: top; }

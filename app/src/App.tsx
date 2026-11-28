@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown, Code2, Command, FlaskConical, FolderKanban, Github, House, Mail, Menu, Moon, Pause, Play, Search, Share2, Sun, Terminal, UserRound } from 'lucide-react'
-import { email, previewImage, productUrl, repoUrl, searchItems, viewFromHash, type View } from './data'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown, Code2, Command, FlaskConical, FolderKanban, Github, House, Leaf, Mail, Menu, Moon, Pause, Play, Search, Share2, Sun, Terminal, UserRound } from 'lucide-react'
+import { email, healthyUrl, previewImages, productUrl, profileUrl, searchItems, viewFromHash, type PreviewKey, type SearchItemIcon, type View } from './data'
 import { Button, cascade, ease, LinkButton, Modal, spring, Tabs } from './ui'
 import { PortfolioView } from './Views'
 
@@ -19,7 +19,7 @@ export function App() {
   const [dark, setDark] = useState(() => readStorage('giahuy.theme.v3') !== 'light')
   const [floatPaused, setFloatPaused] = useState(() => readStorage('giahuy.floatPaused') === 'true')
   const [menu, setMenu] = useState<'workspace' | 'mobile'>()
-  const [dialog, setDialog] = useState<'search' | 'preview'>()
+  const [dialog, setDialog] = useState<'search' | PreviewKey>()
   const [feedback, setFeedback] = useState<{ message: string; stamp: number }>()
   const reduced = useReducedMotion()
   const header = useRef<HTMLElement>(null)
@@ -138,6 +138,7 @@ export function App() {
             <Popover label="Workspace" open={menu === 'workspace'}>
               <LinkButton variant="quiet" href="/#projects" onClick={event => navigate(event, '/#projects')}><FolderKanban size={16}/> My projects</LinkButton>
               <LinkButton variant="quiet" href={productUrl}><Terminal size={16}/> Codex Presence <ArrowUpRight size={13}/></LinkButton>
+              <LinkButton variant="quiet" href={healthyUrl}><Leaf size={16}/> HealthyCalculator <ArrowUpRight size={13}/></LinkButton>
               <LinkButton variant="quiet" href="/crm/"><FlaskConical size={16}/> Code XR CRM <ArrowUpRight size={13}/></LinkButton>
               <Button variant="quiet" onClick={toggleTheme}>{dark ? <Sun size={16}/> : <Moon size={16}/>} {dark ? 'Switch to light theme' : 'Switch to dark theme'}</Button>
               {!reduced && <Button variant="quiet" onClick={toggleFloating}>{floatPaused ? <Play size={16}/> : <Pause size={16}/>} {floatPaused ? 'Resume floating text' : 'Pause floating text'}</Button>}
@@ -155,6 +156,7 @@ export function App() {
             <Popover label="Navigation menu" open={menu === 'mobile'} alignRight>
               {navigation.map(({ key, name, href, Icon }) => <LinkButton variant="quiet" key={key} href={href} onClick={event => navigate(event, href)}><Icon size={16}/> {name}</LinkButton>)}
               <LinkButton variant="quiet" href={productUrl}><Terminal size={16}/> Codex Presence</LinkButton>
+              <LinkButton variant="quiet" href={healthyUrl}><Leaf size={16}/> HealthyCalculator</LinkButton>
               <LinkButton variant="quiet" href="/crm/"><FlaskConical size={16}/> Code XR CRM</LinkButton>
               <Button variant="quiet" onClick={toggleTheme}>{dark ? <Sun size={16}/> : <Moon size={16}/>} {dark ? 'Light theme' : 'Dark theme'}</Button>
               {!reduced && <Button variant="quiet" onClick={toggleFloating}>{floatPaused ? <Play size={16}/> : <Pause size={16}/>} {floatPaused ? 'Resume floating text' : 'Pause floating text'}</Button>}
@@ -172,14 +174,17 @@ export function App() {
       <AnimatePresence mode="wait" onExitComplete={() => page.current?.focus({ preventScroll: true })}>
         <motion.div key={view} className="page-view" variants={cascade} initial={reduced ? false : 'hidden'} animate="visible"
           exit={reduced ? { opacity: 1, transition: { duration: 0 } } : { opacity: 0, y: -8, scale: .988, filter: 'blur(10px)', transition: { duration: .14, ease: 'easeOut' } }}>
-          <PortfolioView view={view} onSearch={openSearch} onZoom={() => setDialog('preview')} onCopy={copy}/>
+          <PortfolioView view={view} onSearch={openSearch} onZoom={preview => setDialog(preview)} onCopy={copy}/>
         </motion.div>
       </AnimatePresence>
     </main>
 
-    <footer className="app-footer"><span>© {new Date().getFullYear()} <strong>Nguyễn Gia Huy</strong></span><div><a href="/crm/">Code XR CRM</a><a href={repoUrl} target="_blank" rel="noopener">GitHub <ArrowUpRight size={12}/></a><a href={'mailto:' + email}>Contact <ArrowUpRight size={12}/></a></div></footer>
+    <footer className="app-footer"><span>© {new Date().getFullYear()} <strong>Nguyễn Gia Huy</strong></span><div><a href={healthyUrl}>HealthyCalculator <ArrowUpRight size={12}/></a><a href="/crm/">Code XR CRM</a><a href={profileUrl} target="_blank" rel="noopener">GitHub <ArrowUpRight size={12}/></a><a href={'mailto:' + email}>Contact <ArrowUpRight size={12}/></a></div></footer>
     {dialog === 'search' && <SearchPalette onClose={() => setDialog(undefined)}/>}
-    {dialog === 'preview' && <Modal title="Codex Presence preview" className="image-dialog" onClose={() => setDialog(undefined)}><img src={previewImage} width="962" height="652" alt="Codex Presence showing the Discord activity preview"/></Modal>}
+    {dialog && dialog !== 'search' && (() => {
+      const preview = previewImages[dialog]
+      return <Modal title={preview.title} className="image-dialog" onClose={() => setDialog(undefined)}><img src={preview.src} width={preview.width} height={preview.height} alt={preview.alt}/></Modal>
+    })()}
     <div className="toast-slot" role="status"><AnimatePresence>{feedback && <motion.div className="toast" key={feedback.stamp} initial={reduced ? false : { y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}><Check size={17}/>{feedback.message}</motion.div>}</AnimatePresence></div>
   </>
 }
@@ -194,6 +199,12 @@ function Popover({ open, label, alignRight, children }: { open: boolean; label: 
   </motion.div>}</AnimatePresence>
 }
 
+const searchIcons: Record<SearchItemIcon, typeof Terminal> = {
+  codex: Terminal,
+  healthy: Leaf,
+  about: UserRound,
+  contact: Mail,
+}
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('đ', 'd')
 function SearchPalette({ onClose }: { onClose: () => void }) {
   const id = useId()
@@ -206,7 +217,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
   return <Modal title="Search the site" onClose={onClose} className="search-dialog">
     <div className="palette-search"><Search size={19}/>
       <input autoFocus role="combobox" aria-label="Search the site" aria-autocomplete="list" aria-expanded="true" aria-controls={id}
-        aria-activedescendant={matches[active] ? id + '-' + active : undefined} placeholder="Try “Codex”, “download”, or “contact”…"
+        aria-activedescendant={matches[active] ? id + '-' + active : undefined} placeholder="Try “Codex”, “Healthy”, “download”, or “contact”…"
         value={query} onChange={event => { setQuery(event.target.value); setActive(0) }}
         onKeyDown={event => {
           if (event.nativeEvent.isComposing || !matches.length) return
@@ -221,12 +232,15 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
         }} />
     </div>
     <div role="listbox" aria-label="Search results" className="palette-results" id={id}>
-      {matches.map((item, index) => <a className={'palette-result ' + (index === active ? 'is-selected' : '')} key={item.href}
-        href={item.href} onClick={onClose} onPointerEnter={() => setActive(index)} role="option" tabIndex={-1} aria-selected={index === active} id={id + '-' + index}>
-        <span className="palette-icon"><Terminal size={16}/></span><span><strong>{item.title}</strong><small>{item.description}</small></span><span className="palette-type">{item.type}</span><ArrowRight size={15}/>
-      </a>)}
+      {matches.map((item, index) => {
+        const Icon = searchIcons[item.icon]
+        return <a className={'palette-result ' + (index === active ? 'is-selected' : '')} key={item.href + item.title}
+          href={item.href} onClick={onClose} onPointerEnter={() => setActive(index)} role="option" tabIndex={-1} aria-selected={index === active} id={id + '-' + index}>
+          <span className="palette-icon"><Icon size={16}/></span><span><strong>{item.title}</strong><small>{item.description}</small></span><span className="palette-type">{item.type}</span><ArrowRight size={15}/>
+        </a>
+      })}
     </div>
-    {!matches.length && <p className="no-results" role="status">No results. Try “Codex”, “download”, or “contact”.</p>}
+    {!matches.length && <p className="no-results" role="status">No results. Try “Codex”, “Healthy”, “download”, or “contact”.</p>}
     <div className="palette-footer"><span><ArrowUp size={12}/><ArrowDown size={12}/> Navigate</span><span><kbd>Enter</kbd> Open result</span><span><kbd>Esc</kbd> Close</span></div>
   </Modal>
 }

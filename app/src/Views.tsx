@@ -1,25 +1,25 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CalendarDays, Copy,
-  FolderCode, GitFork, Github, Mail, Monitor, Plus, Search, Terminal, UserRound, ZoomIn,
+  ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CalendarDays, Cloud, Copy,
+  Database, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, Plus, Scale,
+  Search, Terminal, UserRound, ZoomIn,
   type LucideIcon,
 } from 'lucide-react'
 import { Button, Card, LinkButton, PageHeading, RevealRow } from './ui'
-import { email, previewImage, productUrl, repoUrl, type View } from './data'
+import { email, healthyRepoUrl, healthyUrl, previewImages, productUrl, profileUrl, repoUrl, type PreviewKey, type View } from './data'
 import './views.css'
 
 type PortfolioProps = {
   view: View
   onSearch: () => void
-  onZoom: () => void
+  onZoom: (preview: PreviewKey) => void
   onCopy: (text: string, label: string) => void | Promise<void>
 }
 
-const profileUrl = 'https://github.com/25020616'
 const downloadUrl = productUrl + '#download'
 const setupUrl = productUrl + '#setup'
-const toolset = ['C# / WinForms', 'HTML / CSS', 'JavaScript', 'Git / GitHub']
+const toolset = ['C# / WinForms', 'React / TypeScript', 'Tailwind CSS', 'Firebase', 'HTML / CSS', 'Git / GitHub']
 
 function ShortcutMenu() {
   const [open, setOpen] = useState(false)
@@ -55,20 +55,21 @@ function ShortcutMenu() {
         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 430, damping: 31 }}>
         <p className="pv-eyebrow">Workspace shortcuts</p>
-        <LinkButton variant="quiet" href={setupUrl} onClick={() => setOpen(false)}><Terminal size={16} /> Setup guide</LinkButton>
-        <LinkButton variant="quiet" href={repoUrl} target="_blank" rel="noopener" onClick={() => setOpen(false)}><Github size={16} /> GitHub source</LinkButton>
+        <LinkButton variant="quiet" href={healthyUrl} onClick={() => setOpen(false)}><Leaf size={16} /> HealthyCalculator</LinkButton>
+        <LinkButton variant="quiet" href={setupUrl} onClick={() => setOpen(false)}><Terminal size={16} /> Codex setup guide</LinkButton>
+        <LinkButton variant="quiet" href={profileUrl} target="_blank" rel="noopener" onClick={() => setOpen(false)}><Github size={16} /> GitHub source</LinkButton>
         <LinkButton variant="quiet" href="./#contact" onClick={() => setOpen(false)}><Mail size={16} /> Get in touch</LinkButton>
       </motion.div>}
     </AnimatePresence>
   </div>
 }
 
-const workspaceFacts = [
-  { label: 'My projects', value: '01', note: 'Codex Presence', Icon: FolderCode, href: './#projects', spotlight: true },
-  { label: 'Platform', value: 'Windows', note: 'x64 build', Icon: Monitor, href: downloadUrl },
-  { label: 'Technology', value: 'C#', note: 'WinForms desktop app', Icon: Braces, href: './#about' },
-  { label: 'Source code', value: 'GitHub', note: '25020616 / codex-presence', Icon: GitFork, href: repoUrl, external: true },
-] as const
+const workspaceFacts: readonly Fact[] = [
+  { label: 'My projects', value: '02', note: 'Codex Presence · HealthyCalculator', Icon: FolderCode, href: './#projects', spotlight: true },
+  { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · Browser SPA', Icon: Monitor, href: './#projects' },
+  { label: 'Stack', value: 'C# · React', note: 'WinForms · TypeScript · Firebase', Icon: Braces, href: './#about' },
+  { label: 'Source code', value: 'GitHub', note: '25020616 · open source', Icon: GitFork, href: profileUrl, external: true },
+]
 
 type Fact = { label: string; value: string; note: string; Icon: LucideIcon; href: string; spotlight?: boolean; external?: boolean }
 
@@ -83,12 +84,20 @@ function FactCard({ fact }: { fact: Fact }) {
   </Card>
 }
 
-function ProjectImage({ onZoom, className = '' }: { onZoom: () => void; className?: string }) {
+function ProjectImage({ preview, href, openLabel, zoomLabel, onZoom, className = '' }: {
+  preview: PreviewKey
+  href: string
+  openLabel: string
+  zoomLabel: string
+  onZoom: (preview: PreviewKey) => void
+  className?: string
+}) {
+  const asset = previewImages[preview]
   return <div className={'pv-image ' + className}>
-    <LinkButton variant="quiet" className="pv-image-link" href={productUrl} aria-label="View Codex Presence">
-      <img src={previewImage} alt="Screenshot of Codex Presence" width="962" height="652" />
+    <LinkButton variant="quiet" className="pv-image-link" href={href} aria-label={openLabel}>
+      <img src={asset.src} alt={asset.alt} width={asset.width} height={asset.height} />
     </LinkButton>
-    <Button variant="icon" className="pv-zoom" aria-label="Enlarge the Codex Presence screenshot" title="Enlarge screenshot" onClick={onZoom}><ZoomIn size={17} /></Button>
+    <Button variant="icon" className="pv-zoom" aria-label={zoomLabel} title="Enlarge screenshot" onClick={() => onZoom(preview)}><ZoomIn size={17} /></Button>
   </div>
 }
 
@@ -114,7 +123,7 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
           <p>Show your Codex activity on Discord.</p>
           <LinkButton variant="quiet" className="pv-feature-link" href={productUrl}>Explore Codex Presence <ArrowUpRight size={16} /></LinkButton>
         </div>
-        <ProjectImage onZoom={onZoom} className="pv-feature-image" />
+        <ProjectImage preview="codex" href={productUrl} openLabel="View Codex Presence" zoomLabel="Enlarge the Codex Presence screenshot" onZoom={onZoom} className="pv-feature-image" />
       </Card>
       <Card className="pv-command">
         <div className="pv-panel-top"><span className="pv-index">#02</span><span className="pv-eyebrow">Quick navigation</span></div>
@@ -124,14 +133,14 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
         </Button>
         <div className="pv-command-bottom">
           <div className="pv-shortcut"><ShortcutMenu /><span>Search the site</span></div>
-          <LinkButton variant="quiet" className="pv-context-project" href={productUrl}>Codex Presence <ArrowUpRight size={14} /></LinkButton>
+          <LinkButton variant="quiet" className="pv-context-project" href={healthyUrl}>HealthyCalculator <ArrowUpRight size={14} /></LinkButton>
         </div>
       </Card>
     </RevealRow>
     <RevealRow className="pv-resource-row" aria-label="Project shortcuts">
-      <ResourceCard icon={Github} label="View source on GitHub" detail="25020616 / codex-presence" href={repoUrl} external />
-      <ResourceCard icon={Terminal} label="Setup guide" detail="Download, extract, and connect to Discord" href={setupUrl} />
-      <ResourceCard icon={UserRound} label="About Gia Huy" detail="Meet the developer behind this workspace" href="./#about" />
+      <ResourceCard icon={Leaf} label="HealthyCalculator" detail="Gram nutrition, TDEE & cloud sync" href={healthyUrl} />
+      <ResourceCard icon={FolderCode} label="All projects (#01 – #02)" detail="Codex Presence & HealthyCalculator" href="./#projects" />
+      <ResourceCard icon={Github} label="View source on GitHub" detail="25020616 · public repositories" href={profileUrl} external />
     </RevealRow>
   </>
 }
@@ -144,33 +153,128 @@ function ResourceCard({ icon: Icon, label, detail, href, external }: { icon: Luc
   </Card>
 }
 
+type ProjectSpec = { Icon: LucideIcon; label: string; value: ReactNode }
+type ProjectAction = { label: string; href: string; external?: boolean; variant?: 'secondary' | 'primary' }
+type ProjectShowcase = {
+  id: string
+  index: string
+  category: string
+  Icon: LucideIcon
+  title: string
+  subtitle: string
+  url: string
+  openLabel: string
+  zoomLabel: string
+  preview: PreviewKey
+  description: string
+  ctaLabel: string
+  detailsEyebrow: string
+  detailsLead: string
+  detailsEmphasis: string
+  specs: readonly ProjectSpec[]
+  detailsActions: readonly ProjectAction[]
+}
+
+const projectShowcases: readonly ProjectShowcase[] = [
+  {
+    id: 'codex-presence',
+    index: '#01',
+    category: 'Desktop application',
+    Icon: Terminal,
+    title: 'Codex Presence',
+    subtitle: 'C# · WinForms · Windows x64',
+    url: productUrl,
+    openLabel: 'Open Codex Presence',
+    zoomLabel: 'Enlarge the Codex Presence screenshot',
+    preview: 'codex',
+    description: 'Share Codex desktop activity on Discord. Preview your status, choose which model details to show, and pause sharing anytime.',
+    ctaLabel: 'Explore project',
+    detailsEyebrow: 'Release details',
+    detailsLead: 'Codex desktop',
+    detailsEmphasis: '× Discord',
+    specs: [
+      { Icon: Monitor, label: 'Platform', value: 'Windows x64' },
+      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-11-20">Nov 20, 2026</time> },
+      { Icon: FolderCode, label: 'Format', value: 'Portable ZIP' },
+    ],
+    detailsActions: [
+      { label: 'Setup guide', href: setupUrl },
+      { label: 'Source code', href: repoUrl, external: true },
+    ],
+  },
+  {
+    id: 'healthy-calculator',
+    index: '#02',
+    category: 'Web application',
+    Icon: Leaf,
+    title: 'HealthyCalculator',
+    subtitle: 'React · TypeScript · Firebase',
+    url: healthyUrl,
+    openLabel: 'Open HealthyCalculator',
+    zoomLabel: 'Enlarge the HealthyCalculator screenshot',
+    preview: 'healthy',
+    description: 'Calculate meal nutrition per gram with USDA FoodData, track daily calorie history, estimate BMR/TDEE energy needs, and sync cloud backups via Email or Google sign-in.',
+    ctaLabel: 'Open web app',
+    detailsEyebrow: 'Application details',
+    detailsLead: 'Nutrition',
+    detailsEmphasis: 'by the gram',
+    specs: [
+      { Icon: Globe, label: 'Platform', value: 'Desktop & mobile web' },
+      { Icon: Database, label: 'Nutrition data', value: 'USDA FoodData Central' },
+      { Icon: Cloud, label: 'Sync & auth', value: 'Email · Google · Firestore' },
+      { Icon: Scale, label: 'License', value: 'MIT Open Source' },
+    ],
+    detailsActions: [
+      { label: 'Source on GitHub', href: healthyRepoUrl, external: true },
+    ],
+  },
+]
+
+function ProjectRow({ project, onZoom }: { project: ProjectShowcase; onZoom: (preview: PreviewKey) => void }) {
+  const { Icon } = project
+  return <RevealRow className="pv-project-grid">
+    <Card className="pv-project-view">
+      <div className="pv-panel-top"><span className="pv-index">{project.index}</span><span className="pv-eyebrow">{project.category}</span></div>
+      <div className="pv-project-heading">
+        <span className="pv-project-mark"><Icon size={26} /></span>
+        <div><h2>{project.title}</h2><p>{project.subtitle}</p></div>
+        <LinkButton variant="icon" className="pv-project-corner" href={project.url} aria-label={project.openLabel}><ArrowUpRight size={17} /></LinkButton>
+      </div>
+      <ProjectImage preview={project.preview} href={project.url} openLabel={project.openLabel} zoomLabel={project.zoomLabel} onZoom={onZoom} />
+      <div className="pv-project-footer">
+        <p>{project.description}</p>
+        <LinkButton variant="primary" href={project.url}>{project.ctaLabel} <ArrowRight size={16} /></LinkButton>
+      </div>
+    </Card>
+    <Card className="pv-project-details">
+      <div className="pv-panel-top"><span className="pv-index">{project.index}</span><span className="pv-eyebrow">{project.detailsEyebrow}</span></div>
+      <h2>{project.detailsLead} <em>{project.detailsEmphasis}</em></h2>
+      <dl>
+        {project.specs.map(({ Icon: SpecIcon, label, value }) => (
+          <div key={label}><dt><SpecIcon size={16} /> {label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      <div className="pv-details-actions">
+        {project.detailsActions.map(action => (
+          <LinkButton key={action.label} variant={action.variant ?? 'secondary'} href={action.href}
+            target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener' : undefined}>
+            {action.label} <ArrowUpRight size={15} />
+          </LinkButton>
+        ))}
+      </div>
+    </Card>
+  </RevealRow>
+}
+
 function Projects({ onZoom }: Pick<PortfolioProps, 'onZoom'>) {
   return <>
     <PageHeading title="Things" emphasis="I build." eyebrow="Projects"
-      description="Small ideas turned into tools you can use every day."
-      actions={<><LinkButton variant="secondary" href={repoUrl} target="_blank" rel="noopener"><Github size={17} /> Source code</LinkButton><LinkButton variant="primary" href={downloadUrl}><ArrowDownToLine size={16} /> Download for Windows</LinkButton></>} />
-    <RevealRow className="pv-project-grid">
-      <Card className="pv-project-view">
-        <div className="pv-panel-top"><span className="pv-index">#01</span><span className="pv-eyebrow">Desktop application</span></div>
-        <div className="pv-project-heading">
-          <span className="pv-project-mark"><Terminal size={26} /></span>
-          <div><h2>Codex Presence</h2><p>C# · WinForms · Windows x64</p></div>
-          <LinkButton variant="icon" className="pv-project-corner" href={productUrl} aria-label="Open Codex Presence"><ArrowUpRight size={17} /></LinkButton>
-        </div>
-        <ProjectImage onZoom={onZoom} />
-        <div className="pv-project-footer"><p>Share Codex desktop activity on Discord. Preview your status, choose which model details to show, and pause sharing anytime.</p><LinkButton variant="primary" href={productUrl}>Explore project <ArrowRight size={16} /></LinkButton></div>
-      </Card>
-      <Card className="pv-project-details">
-        <div className="pv-panel-top"><span className="pv-index">#02</span><span className="pv-eyebrow">Release details</span></div>
-        <h2>Codex desktop <em>× Discord</em></h2>
-        <dl>
-          <div><dt><Monitor size={16} /> Platform</dt><dd>Windows x64</dd></div>
-          <div><dt><CalendarDays size={16} /> Release date</dt><dd><time dateTime="2026-11-20">Nov 20, 2026</time></dd></div>
-          <div><dt><FolderCode size={16} /> Format</dt><dd>Portable ZIP</dd></div>
-        </dl>
-        <LinkButton variant="secondary" href={setupUrl}>Setup guide <ArrowUpRight size={15} /></LinkButton>
-      </Card>
-    </RevealRow>
+      description="Small ideas turned into desktop and web tools you can open and use every day."
+      actions={<>
+        <LinkButton variant="secondary" href={profileUrl} target="_blank" rel="noopener"><Github size={17} /> All on GitHub</LinkButton>
+        <LinkButton variant="primary" href={healthyUrl}><Leaf size={16} /> HealthyCalculator</LinkButton>
+      </>} />
+    {projectShowcases.map(project => <ProjectRow key={project.id} project={project} onZoom={onZoom} />)}
   </>
 }
 
@@ -184,7 +288,7 @@ function About() {
         <div className="pv-about-avatar float-text float-secondary" aria-hidden>GH</div>
         <h2>Nguyễn Gia Huy</h2>
         <p>I’m Nguyễn Gia Huy. I write software, experiment with interfaces, and care about the details that make everyday work easier.</p>
-        <p>I built Codex Presence to share Codex desktop activity on Discord with a simple set of controls.</p>
+        <p>I built Codex Presence to share Codex desktop activity on Discord, and HealthyCalculator to track gram-level nutrition, daily calorie history, and cloud-synced meal logs.</p>
       </Card>
       <Card className="pv-about-tools">
         <div className="pv-panel-top"><span className="pv-index">#01</span><span className="pv-eyebrow">Toolkit</span></div>
