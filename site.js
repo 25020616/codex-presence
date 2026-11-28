@@ -14,9 +14,10 @@
   const searchInput = $('#search-input');
   const resultBox = $('.search-results');
   const toast = $('.toast');
-  const siteRoot = new URL('./', location.href).href;
-  const projectUrl = 'https://codexpresence.giahuydevtrai.online/';
-  const repo = 'https://github.com/25020616/codex-presence';
+  const isAntigravity = body.dataset.product === 'antigravity';
+  const siteRoot = '/';
+  const projectUrl = isAntigravity ? 'https://giahuydevtrai.online/antigravity-presence/' : 'https://codexpresence.giahuydevtrai.online/';
+  const repo = isAntigravity ? 'https://github.com/25020616/AntigravityPresence' : 'https://github.com/25020616/codex-presence';
   let collapsed = false;
   const themeKey = 'giahuy.theme.v3';
   document.documentElement.dataset.theme = 'dark';
@@ -29,7 +30,7 @@
   let searchTrigger;
   let resultIndex = 0;
   let results = [];
-  const languageKey = 'codex-presence.language';
+  const languageKey = isAntigravity ? 'antigravity-presence.language' : 'codex-presence.language';
   const languageSelect = $('#presence-language');
   const localized = $$('[data-vi]').map(element => ({
     element, english: element.textContent, vietnamese: element.dataset.vi
@@ -228,6 +229,24 @@
   });
 
   function searchItems() {
+    if (isAntigravity) {
+      function onAntigravity(hash = '') {
+        const url = new URL(location.href);
+        url.searchParams.set('lang', language);
+        url.hash = hash;
+        return url.href;
+      }
+      return [
+        {title:'Antigravity Presence',description:t('Windows app · Antigravity desktop × Discord','Ứng dụng Windows · Antigravity desktop × Discord'),href:onAntigravity(),type:t('Project','Dự án'),keywords:'project app ung dung antigravity rich presence fresh token cache'},
+        {title:t('Download Antigravity Presence for Windows','Tải Antigravity Presence cho Windows'),description:t('Portable ZIP · Build Nov 29, 2026','ZIP portable · Build 29/11/2026'),href:onAntigravity('download'),type:t('Download','Bản tải'),keywords:'download exe zip tai xuong sha256'},
+        {title:t('Setup guide','Hướng dẫn cài đặt'),description:t('Download, extract and connect to Discord','Tải, giải nén và kết nối với Discord'),href:onAntigravity('setup'),type:t('Guide','Hướng dẫn'),keywords:'setup install guide help huong dan cai dat su dung'},
+        {title:t('Source on GitHub','Mã nguồn trên GitHub'),description:'25020616 / AntigravityPresence',href:repo,type:'GitHub',keywords:'source code git repo csharp ma nguon antigravity'},
+        {title:'Codex Presence',description:t('Windows app · Codex desktop × Discord','Ứng dụng Windows · Codex desktop × Discord'),href:'https://codexpresence.giahuydevtrai.online/',type:t('Project','Dự án'),keywords:'codex rich presence'},
+        {title:'HealthyCalculator',description:t('Web app · Gram nutrition & TDEE','Ứng dụng web · Dinh dưỡng & TDEE'),href:'https://healthycalculator.giahuydevtrai.online/',type:t('Project','Dự án'),keywords:'healthy calculator usda nutrition'},
+        {title:t('About Gia Huy','Về Gia Huy'),description:t('Meet the developer behind this workspace','Một chút về người làm ra workspace này'),href:siteRoot+'#about',type:t('About','Giới thiệu'),keywords:'nguyen gia huy developer about'},
+        {title:t('Contact Gia Huy','Liên hệ Gia Huy'),description:'giahuydeeptry2007@gmail.com',href:siteRoot+'#contact',type:t('Contact','Liên hệ'),keywords:'contact email mail lien he ket noi'}
+      ];
+    }
     const product = new URL(language === 'vi' ? 'vi.html' : './?lang=en', projectUrl);
     function onProduct(hash = '') {
       const url = new URL(product);

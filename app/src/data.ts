@@ -3,6 +3,11 @@ export const repoUrl = 'https://github.com/25020616/codex-presence'
 export const release = repoUrl + '/releases/tag/build-2026.11.20'
 export const releaseZip = repoUrl + '/releases/download/build-2026.11.20/CodexPresence-Windows-x64.zip'
 
+export const antigravityUrl = '/antigravity-presence/'
+export const antigravityRepoUrl = 'https://github.com/25020616/AntigravityPresence'
+export const antigravityRelease = antigravityRepoUrl + '/releases/tag/build-2026.11.29'
+export const antigravityReleaseZip = antigravityRepoUrl + '/releases/download/build-2026.11.29/AntigravityPresence-Windows-x64.zip'
+
 export const healthyUrl = 'https://healthycalculator.giahuydevtrai.online/'
 export const healthyRepoUrl = 'https://github.com/25020616/HealthyCalculator'
 export const profileUrl = 'https://github.com/25020616'
@@ -23,10 +28,17 @@ export const previewImages = {
     title: 'HealthyCalculator preview',
     alt: 'Screenshot of HealthyCalculator showing daily calorie total, nutrition history, and meal log',
   },
+  antigravity: {
+    src: '/assets/antigravity-presence.jpg',
+    width: 956,
+    height: 635,
+    title: 'Antigravity Presence preview',
+    alt: 'Screenshot of Antigravity Presence showing live Discord card, fresh tokens, cache hit rate, and session totals',
+  },
 } as const
 
 export type PreviewKey = keyof typeof previewImages
-export type SearchItemIcon = 'codex' | 'healthy' | 'about' | 'contact'
+export type SearchItemIcon = 'codex' | 'antigravity' | 'healthy' | 'about' | 'contact'
 
 export const searchItems: readonly {
   title: string
@@ -36,6 +48,10 @@ export const searchItems: readonly {
   icon: SearchItemIcon
   keywords: string
 }[] = [
+  { title: 'Antigravity Presence', description: 'Windows app · Antigravity × Discord Rich Presence', href: antigravityUrl, type: 'Project', icon: 'antigravity', keywords: 'project app antigravity rich presence discord fresh token cache telemetry' },
+  { title: 'Download Antigravity Presence for Windows', description: 'Portable ZIP · Nov 29, 2026 build', href: antigravityUrl + '#download', type: 'Download', icon: 'antigravity', keywords: 'antigravity download exe zip tai xuong sha256' },
+  { title: 'Antigravity Presence setup guide', description: 'Download, extract, and share Antigravity tokens', href: antigravityUrl + '#setup', type: 'Guide', icon: 'antigravity', keywords: 'antigravity setup install help huong dan' },
+  { title: 'Antigravity Presence on GitHub', description: '25020616 / AntigravityPresence', href: antigravityRepoUrl, type: 'GitHub', icon: 'antigravity', keywords: 'antigravity source code git repo csharp ma nguon' },
   { title: 'Codex Presence', description: 'Windows app · Codex desktop × Discord', href: productUrl, type: 'Project', icon: 'codex', keywords: 'project app ung dung rich presence discord' },
   { title: 'HealthyCalculator', description: 'Web app · Gram-based nutrition, TDEE & cloud sync', href: healthyUrl, type: 'Project', icon: 'healthy', keywords: 'project web nutrition calo calories tdee bmr usda food health dinh duong khau phan' },
   { title: 'Download Codex Presence for Windows', description: 'Portable ZIP · Nov 20, 2026 build', href: productUrl + '#download', type: 'Download', icon: 'codex', keywords: 'download exe zip tai xuong ban tai' },
