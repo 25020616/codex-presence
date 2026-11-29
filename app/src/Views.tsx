@@ -2,14 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   Activity, ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CalendarDays, Cloud, Copy,
-  Database, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, Plus, Scale,
+  Database, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, Plus, Radar, Scale,
   Search, Sparkles, Terminal, UserRound, ZoomIn,
   type LucideIcon,
 } from 'lucide-react'
 import { Button, Card, LinkButton, PageHeading, RevealRow } from './ui'
 import {
   antigravityReleaseZip, antigravityRepoUrl, antigravityUrl, email, healthyRepoUrl, healthyUrl,
-  previewImages, productUrl, profileUrl, repoUrl, type PreviewKey, type View,
+  previewImages, productUrl, profileUrl, radarReleaseZip, radarRepoUrl, radarUrl, repoUrl, type PreviewKey, type View,
 } from './data'
 import './views.css'
 
@@ -58,6 +58,7 @@ function ShortcutMenu() {
         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 430, damping: 31 }}>
         <p className="pv-eyebrow">Workspace shortcuts</p>
+        <LinkButton variant="quiet" href={radarUrl} onClick={() => setOpen(false)}><Radar size={16} /> AI Session Radar</LinkButton>
         <LinkButton variant="quiet" href={antigravityUrl} onClick={() => setOpen(false)}><Sparkles size={16} /> Antigravity Presence</LinkButton>
         <LinkButton variant="quiet" href={healthyUrl} onClick={() => setOpen(false)}><Leaf size={16} /> HealthyCalculator</LinkButton>
         <LinkButton variant="quiet" href={setupUrl} onClick={() => setOpen(false)}><Terminal size={16} /> Codex setup guide</LinkButton>
@@ -69,7 +70,7 @@ function ShortcutMenu() {
 }
 
 const workspaceFacts: readonly Fact[] = [
-  { label: 'My projects', value: '03', note: 'Codex · Healthy · Antigravity', Icon: FolderCode, href: './#projects', spotlight: true },
+  { label: 'My projects', value: '04', note: 'Radar · Codex · Healthy · Antigravity', Icon: FolderCode, href: './#projects', spotlight: true },
   { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · Browser SPA', Icon: Monitor, href: './#projects' },
   { label: 'Stack', value: 'C# · React', note: 'WinForms · TypeScript · Firebase', Icon: Braces, href: './#about' },
   { label: 'Source code', value: 'GitHub', note: '25020616 · open source', Icon: GitFork, href: profileUrl, external: true },
@@ -142,9 +143,9 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
       </Card>
     </RevealRow>
     <RevealRow className="pv-resource-row" aria-label="Project shortcuts">
+      <ResourceCard icon={Radar} label="AI Session Radar" detail="Alt+Space search, Vault, Resume & Discord RPC" href={radarUrl} />
       <ResourceCard icon={Sparkles} label="Antigravity Presence" detail="Fresh tokens, cache hits & Discord RPC" href={antigravityUrl} />
-      <ResourceCard icon={Leaf} label="HealthyCalculator" detail="Gram nutrition, TDEE & cloud sync" href={healthyUrl} />
-      <ResourceCard icon={FolderCode} label="All projects (#01 – #03)" detail="Codex · HealthyCalculator · Antigravity" href="./#projects" />
+      <ResourceCard icon={FolderCode} label="All projects (#01 – #04)" detail="Radar · Codex · Healthy · Antigravity" href="./#projects" />
     </RevealRow>
   </>
 }
@@ -260,6 +261,34 @@ const projectShowcases: readonly ProjectShowcase[] = [
       { label: 'Source on GitHub', href: antigravityRepoUrl, external: true },
     ],
   },
+  {
+    id: 'ai-session-radar',
+    index: '#04',
+    category: 'Desktop application',
+    Icon: Radar,
+    title: 'AI Session Radar',
+    subtitle: 'C# · WinForms · SQLite FTS5 · Windows x64',
+    url: radarUrl,
+    openLabel: 'Open AI Session Radar',
+    zoomLabel: 'Enlarge the AI Session Radar screenshot',
+    preview: 'radar',
+    description: 'All-in-one productivity hub for Antigravity & Codex: Alt+Space FTS5 search, token & cache telemetry, zero-waste quota resume, Account Vault snapshots, and integrated Antigravity Discord Rich Presence.',
+    ctaLabel: 'Explore project',
+    detailsEyebrow: 'Release details',
+    detailsLead: 'Antigravity × Codex',
+    detailsEmphasis: 'Command Hub',
+    specs: [
+      { Icon: Monitor, label: 'Platform', value: 'Windows x64' },
+      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-11-30">Nov 30, 2026</time> },
+      { Icon: Activity, label: 'Core suite', value: 'Search · Cache · Vault · RPC' },
+      { Icon: Scale, label: 'License', value: 'MIT Open Source' },
+    ],
+    detailsActions: [
+      { label: 'Setup guide', href: radarUrl + '#setup' },
+      { label: 'Download ZIP', href: radarReleaseZip, external: true, variant: 'primary' },
+      { label: 'Source on GitHub', href: radarRepoUrl, external: true },
+    ],
+  },
 ]
 
 function ProjectRow({ project, onZoom }: { project: ProjectShowcase; onZoom: (preview: PreviewKey) => void }) {
@@ -320,7 +349,7 @@ function About() {
         <div className="pv-about-avatar float-text float-secondary" aria-hidden>GH</div>
         <h2>Nguyễn Gia Huy</h2>
         <p>I’m Nguyễn Gia Huy. I write software, experiment with interfaces, and care about the details that make everyday work easier.</p>
-        <p>I built Codex Presence and Antigravity Presence to share desktop AI coding activity and token telemetry on Discord, and HealthyCalculator to track gram-level nutrition, daily calorie history, and cloud-synced meal logs.</p>
+        <p>I built AI Session Radar, Codex Presence, and Antigravity Presence to power local AI session search, token/cache telemetry, quota recovery, account snapshots, and Discord Rich Presence, alongside HealthyCalculator for gram-level nutrition and cloud-synced meal logs.</p>
       </Card>
       <Card className="pv-about-tools">
         <div className="pv-panel-top"><span className="pv-index">#01</span><span className="pv-eyebrow">Toolkit</span></div>

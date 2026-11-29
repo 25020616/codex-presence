@@ -15,9 +15,10 @@
   const resultBox = $('.search-results');
   const toast = $('.toast');
   const isAntigravity = body.dataset.product === 'antigravity';
+  const isRadar = body.dataset.product === 'radar';
   const siteRoot = '/';
-  const projectUrl = isAntigravity ? 'https://giahuydevtrai.online/antigravity-presence/' : 'https://codexpresence.giahuydevtrai.online/';
-  const repo = isAntigravity ? 'https://github.com/25020616/AntigravityPresence' : 'https://github.com/25020616/codex-presence';
+  const projectUrl = isRadar ? 'https://giahuydevtrai.online/ai-session-radar/' : isAntigravity ? 'https://giahuydevtrai.online/antigravity-presence/' : 'https://codexpresence.giahuydevtrai.online/';
+  const repo = isRadar ? 'https://github.com/25020616/AISessionRadar' : isAntigravity ? 'https://github.com/25020616/AntigravityPresence' : 'https://github.com/25020616/codex-presence';
   let collapsed = false;
   const themeKey = 'giahuy.theme.v3';
   document.documentElement.dataset.theme = 'dark';
@@ -30,7 +31,7 @@
   let searchTrigger;
   let resultIndex = 0;
   let results = [];
-  const languageKey = isAntigravity ? 'antigravity-presence.language' : 'codex-presence.language';
+  const languageKey = isRadar ? 'ai-session-radar.language' : isAntigravity ? 'antigravity-presence.language' : 'codex-presence.language';
   const languageSelect = $('#presence-language');
   const localized = $$('[data-vi]').map(element => ({
     element, english: element.textContent, vietnamese: element.dataset.vi
@@ -229,6 +230,25 @@
   });
 
   function searchItems() {
+    if (isRadar) {
+      function onRadar(hash = '') {
+        const url = new URL(location.href);
+        url.searchParams.set('lang', language);
+        url.hash = hash;
+        return url.href;
+      }
+      return [
+        {title:'AI Session Radar',description:t('Windows app · Search, Token Radar, Resume, Vault & Discord RPC','Ứng dụng Windows · Tìm kiếm, Token Radar, Resume, Vault & Discord RPC'),href:onRadar(),type:t('Project','Dự án'),keywords:'project app ai session radar antigravity codex alt space fts5 token cache vault discord rich presence'},
+        {title:t('Download AI Session Radar for Windows','Tải AI Session Radar cho Windows'),description:t('Portable ZIP · Build Nov 30, 2026','ZIP portable · Build 30/11/2026'),href:onRadar('download'),type:t('Download','Bản tải'),keywords:'download exe zip tai xuong sha256'},
+        {title:t('Setup guide','Hướng dẫn sử dụng'),description:t('Alt+Space Spotlight, Account Vault & Discord Presence','Alt+Space Spotlight, Account Vault & Discord Presence'),href:onRadar('setup'),type:t('Guide','Hướng dẫn'),keywords:'setup install guide help huong dan cai dat su dung vault doi acc'},
+        {title:t('Source on GitHub','Mã nguồn trên GitHub'),description:'25020616 / AISessionRadar',href:repo,type:'GitHub',keywords:'source code git repo csharp ma nguon radar'},
+        {title:'Antigravity Presence',description:t('Windows app · Antigravity desktop × Discord','Ứng dụng Windows · Antigravity desktop × Discord'),href:'/antigravity-presence/',type:t('Project','Dự án'),keywords:'antigravity rich presence'},
+        {title:'Codex Presence',description:t('Windows app · Codex desktop × Discord','Ứng dụng Windows · Codex desktop × Discord'),href:'https://codexpresence.giahuydevtrai.online/',type:t('Project','Dự án'),keywords:'codex rich presence'},
+        {title:'HealthyCalculator',description:t('Web app · Gram nutrition & TDEE','Ứng dụng web · Dinh dưỡng & TDEE'),href:'https://healthycalculator.giahuydevtrai.online/',type:t('Project','Dự án'),keywords:'healthy calculator usda nutrition'},
+        {title:t('About Gia Huy','Về Gia Huy'),description:t('Meet the developer behind this workspace','Một chút về người làm ra workspace này'),href:siteRoot+'#about',type:t('About','Giới thiệu'),keywords:'nguyen gia huy developer about'},
+        {title:t('Contact Gia Huy','Liên hệ Gia Huy'),description:'giahuydeeptry2007@gmail.com',href:siteRoot+'#contact',type:t('Contact','Liên hệ'),keywords:'contact email mail lien he ket noi'}
+      ];
+    }
     if (isAntigravity) {
       function onAntigravity(hash = '') {
         const url = new URL(location.href);
@@ -237,6 +257,7 @@
         return url.href;
       }
       return [
+        {title:'AI Session Radar',description:t('Windows app · Search, Token Radar, Resume, Vault & Discord RPC','Ứng dụng Windows · Tìm kiếm, Token Radar, Resume, Vault & Discord RPC'),href:'/ai-session-radar/',type:t('Project','Dự án'),keywords:'ai session radar search token cache vault discord'},
         {title:'Antigravity Presence',description:t('Windows app · Antigravity desktop × Discord','Ứng dụng Windows · Antigravity desktop × Discord'),href:onAntigravity(),type:t('Project','Dự án'),keywords:'project app ung dung antigravity rich presence fresh token cache'},
         {title:t('Download Antigravity Presence for Windows','Tải Antigravity Presence cho Windows'),description:t('Portable ZIP · Build Nov 29, 2026','ZIP portable · Build 29/11/2026'),href:onAntigravity('download'),type:t('Download','Bản tải'),keywords:'download exe zip tai xuong sha256'},
         {title:t('Setup guide','Hướng dẫn cài đặt'),description:t('Download, extract and connect to Discord','Tải, giải nén và kết nối với Discord'),href:onAntigravity('setup'),type:t('Guide','Hướng dẫn'),keywords:'setup install guide help huong dan cai dat su dung'},
