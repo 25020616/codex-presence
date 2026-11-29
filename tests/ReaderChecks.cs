@@ -74,7 +74,43 @@ internal static class ReaderChecks
         VerifyModelNames(Path.Combine(folder, "models"), now);
         VerifyLongContext(Path.Combine(folder, "long-context"), now);
         VerifyHistoricalCap(Path.Combine(folder, "historical-cap"), now);
-        Console.WriteLine("Passed desktop filtering, tool states, partial appends, token ownership, idle aging, malformed models, progressive context recovery, reviewer exclusion, and newest-first history limits.");
+        VerifyUsageTelemetry(Path.Combine(folder, "usage-telemetry"), now);
+        Console.WriteLine("Passed desktop filtering, tool states, partial appends, token ownership, idle aging, malformed models, progressive context recovery, reviewer exclusion, newest-first history limits, and context/session telemetry.");
+    }
+
+    private static void VerifyUsageTelemetry(string directory, DateTimeOffset now)
+    {
+        Directory.CreateDirectory(directory);
+        string main = Path.Combine(directory, "rollout-telemetry.jsonl");
+        string metadata = Metadata("codex_work_desktop", "vscode");
+        File.WriteAllText(main, metadata + Event(now.AddSeconds(-2), "task_started") +
+            Token(now.AddSeconds(-1), 12000, 6000, 500, 12500, 64000, 381000L), Utf8);
+        var reader = new ActivityReader(directory, now.AddMinutes(-1));
+        ActivitySample sample = reader.ReadLatestAt(now);
+        Require(sample.ContextTokens == 12500 && sample.ContextWindow == 64000 && sample.SessionTokens == 381000L,
+            "Latest reported context, model window, and cumulative session usage must use separate log fields.");
+
+        File.AppendAllText(main, Token(now.AddSeconds(-2), 7000, 5000, 100, 7100, 32000, 300000L) +
+            Record(now.AddSeconds(2), "event_msg", new { type = "token_count", info = (object)null }), Utf8);
+        sample = reader.ReadLatestAt(now.AddSeconds(3));
+        Require(sample.ContextTokens == 12500 && sample.ContextWindow == 64000 && sample.SessionTokens == 381000L,
+            "Older measurements and rate-limit-only updates must not take the latest telemetry snapshot.");
+
+        File.AppendAllText(main, Token(now.AddSeconds(4), 9000, 6000, 800, "9800", 0, -1), Utf8);
+        sample = reader.ReadLatestAt(now.AddSeconds(5));
+        Require(sample.InputTokens == 9000 && !sample.ContextTokens.HasValue && !sample.ContextWindow.HasValue && !sample.SessionTokens.HasValue,
+            "Missing or malformed optional fields must remain unavailable while valid last usage stays visible.");
+
+        File.AppendAllText(main, Token(now.AddSeconds(6), 18000, 10000, 400, 18400, 96000, 400000L), Utf8);
+        sample = reader.ReadLatestAt(now.AddSeconds(7));
+        Require(sample.ContextTokens == 18400 && sample.ContextWindow == 96000 && sample.SessionTokens == 400000L,
+            "The next valid token snapshot must restore telemetry.");
+
+        string next = Path.Combine(directory, "rollout-next.jsonl");
+        File.WriteAllText(next, metadata + Event(now.AddSeconds(8), "task_started") + Token(now.AddSeconds(9), 75, 5, 25), Utf8);
+        sample = reader.ReadLatestAt(now.AddSeconds(10));
+        Require(sample.InputTokens == 75 && !sample.ContextTokens.HasValue && !sample.ContextWindow.HasValue && !sample.SessionTokens.HasValue,
+            "Switching to another active session must not carry over its previous context or session total.");
     }
 
     private static void VerifyModelNames(string directory, DateTimeOffset now)
@@ -146,6 +182,16 @@ internal static class ReaderChecks
         {
             input_tokens = input, cached_input_tokens = cached, output_tokens = output
         } } });
+    }
+
+    private static string Token(DateTimeOffset when, int input, int cached, int output, object latest, object window, object session)
+    {
+        return Record(when, "event_msg", new { type = "token_count", info = new
+        {
+            last_token_usage = new { input_tokens = input, cached_input_tokens = cached, output_tokens = output, total_tokens = latest },
+            model_context_window = window,
+            total_token_usage = new { total_tokens = session }
+        } });
     }
 
     private static string Record(DateTimeOffset when, string type, object payload)

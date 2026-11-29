@@ -2,13 +2,15 @@
 
 A small native Windows utility that shows your local Codex desktop activity in Discord Rich Presence.
 
-![Codex Presence overview](docs/codex-presence.jpg)
+![English Codex Presence overview](docs/codex-presence-overview-en.png)
+
+The screenshot shows the native Windows app with sample activity.
 
 Built by Nguyễn Gia Huy. This is an independent personal project, not an official OpenAI or Discord application.
 
 ## Download
 
-Download the **[Windows x64 ZIP](https://github.com/25020616/codex-presence/releases/download/build-2026.11.20/CodexPresence-Windows-x64.zip)** or browse the **[release and checksums](https://github.com/25020616/codex-presence/releases/tag/build-2026.11.20)**. The project page is at **[giahuydevtrai.online](https://giahuydevtrai.online/codex-presence.html)**. The current distributed build is a portable **Windows x64** executable. Keep it in a writable folder, because preferences are saved next to the application.
+Download the **[Windows x64 ZIP](https://github.com/25020616/codex-presence/releases/download/build-2026.11.29/CodexPresence-Windows-x64.zip)** or browse the **[release and checksums](https://github.com/25020616/codex-presence/releases/tag/build-2026.11.29)**. The project page is at **[Codex Presence](https://codexpresence.giahuydevtrai.online/)**. The app is portable and opens in English. Keep it in a writable folder because preferences are saved next to the executable.
 
 The executable does not currently carry an Authenticode publisher signature. No installer, login, Discord token, or API key is required by the utility. The release currently has no embedded semantic version; the accompanying checksum identifies the distributed binary.
 
@@ -16,19 +18,20 @@ The executable does not currently carry an Authenticode publisher signature. No 
 
 - Shows an activity phase such as thinking, writing code, reading, searching, idle, or needing attention.
 - Shows the latest turn's token/cache figures and optionally includes the current model.
+- Shows four usage cards with progress bars for fresh and cached shares, recorded context-window use, and the latest turn's share of the session token total.
 - Shows elapsed time for the detected Codex desktop session.
 - Offers animated artwork, static artwork, and a compact token-focused card.
 - Provides a Discord card preview, pause/resume, reconnect, and opt-in launch at Windows sign-in.
 - Runs in the Windows notification area. Opening it again brings the existing instance to the foreground.
 
-Activity is inferred from local session events; it can lag behind Codex and depends on Codex's log format. Token figures describe the latest recorded turn, not a bill or lifetime total. Fresh tokens are calculated as input tokens minus cached input tokens plus output tokens; the cache percentage uses input plus output as its denominator.
+Activity is inferred from local session events and depends on the Codex log format. Fresh tokens are input plus output minus cached input. The cache percentage uses input plus output as its denominator. Session tokens include cached tokens. Context and session bars are left empty when Codex does not report the data needed for those ratios. These figures are for the active session and are independent of billing.
 
 ## Use
 
 1. Open the **Discord desktop app**, sign in, and enable activity sharing in Discord if it is disabled.
 2. Open the **Codex desktop app** on the same Windows account and start a task.
 3. Run `CodexDiscordPresence.exe`. Wait for the connection state and preview to update.
-4. Use **Hiển thị** to choose the model/artwork/card options. **Tạm dừng** clears the published activity; **Kết nối lại Discord** retries the connection.
+4. Use **Display** to choose what appears on the card. **Pause sharing** clears the published activity. **Reconnect Discord** retries the connection.
 5. Use the notification-area menu to exit the utility. Windows startup is optional and disabled unless you turn it on.
 
 The current app detects the Microsoft Store Codex desktop package. It does not target Codex CLI sessions or Discord in a browser. If the card does not appear, check that both desktop apps are open, activity sharing is enabled, and Presence is not paused.
@@ -47,7 +50,7 @@ Use Windows x64 with **.NET Framework 4.8** available. The build uses the framew
 ./build.ps1
 ```
 
-The application is written to `build/CodexDiscordPresence.exe`. The script compiles the four files in `src` and embeds the bundled icon and three GIFs.
+The application is written to `build/CodexDiscordPresence.exe`. The script compiles the files in `src` and embeds the bundled icon and three GIFs.
 
 To compile and run the isolated checks:
 
@@ -65,12 +68,13 @@ The checks use synthetic session records and private local test pipes. They cove
 | `src/ActivityReader.cs` | Bounded reader for local Codex desktop session events |
 | `src/DiscordConnection.cs` | Discord local IPC client |
 | `src/PresenceWindow.cs` | Native Windows Forms interface and controls |
+| `src/UsageMetricCard.cs` | Token cards and animated progress tracks |
 | `tests` | Reader fixtures and local IPC checks |
 | `assets` | Embedded icon and revision-pinned animated artwork |
-| `docs/codex-presence.jpg` | Screenshot of the implemented application |
-| `checksums.sha256` | SHA-256 of the original distributed Windows executable |
+| `docs/codex-presence-overview-en.png` | English overview screenshot |
+| `checksums.sha256` | SHA-256 of the current distributed Windows executable |
 
-The original Windows executable is not checked into source control. Rebuilding may produce a different binary hash because compiler output includes build-specific metadata.
+The release contains the Windows executable and its published checksum. Rebuilding may produce a different binary hash because compiler output includes build-specific metadata.
 
 ## Credits and licensing
 

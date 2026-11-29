@@ -9,7 +9,7 @@ if (-not (Test-Path -LiteralPath $compiler)) {
 
 $outputRoot = Join-Path $projectRoot 'build'
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
-$sources = @('Core.cs', 'DiscordConnection.cs', 'ActivityReader.cs', 'PresenceWindow.cs') | ForEach-Object {
+$sources = @('Core.cs', 'DiscordConnection.cs', 'ActivityReader.cs', 'PresenceWindow.cs', 'UsageMetricCard.cs') | ForEach-Object {
     Join-Path $projectRoot ('src/' + $_)
 }
 $icon = Join-Path $projectRoot 'assets/codex.ico'

@@ -40,7 +40,19 @@ internal sealed class PresenceView
 {
     public string Details, State, Model, Phase, Connection, FreshLabel, CacheLabel;
     public long StartedAt;
+    public long FreshTokens, CachedTokens, LastTurnTokens;
+    public long? ContextTokens, ContextWindow, SessionTokens;
+    public double? ContextRatio;
     public bool HasUsage, Paused, ShowModel, Animated, Classic, Startup;
+}
+
+internal static class PresenceConnectionStatus
+{
+    public const string WaitingForCodex = "Waiting for Codex";
+    public const string Connecting = "Connecting to Discord";
+    public const string Paused = "Sharing paused";
+    public const string Connected = "Connected to Discord";
+    public const string WaitingForDiscord = "Waiting for Discord · retrying";
 }
 
 internal sealed class PresenceSettings
@@ -152,13 +164,20 @@ internal static class PresenceCard
         {
             Phase = sample.Phase, Model = sample.Model, StartedAt = startedAt,
             HasUsage = sample.HasUsage, ShowModel = settings.ShowModel, Animated = settings.Animated,
-            Classic = settings.Classic, Paused = settings.Paused, Connection = "Đang kết nối Discord",
-            FreshLabel = "Chờ số liệu", CacheLabel = "Lượt xử lý gần nhất"
+            Classic = settings.Classic, Paused = settings.Paused, Connection = PresenceConnectionStatus.Connecting,
+            FreshLabel = "Waiting for token data", CacheLabel = "Cache data unavailable",
+            ContextTokens = sample.ContextTokens, ContextWindow = sample.ContextWindow, SessionTokens = sample.SessionTokens
         };
+        if (sample.ContextTokens >= 0 && sample.ContextWindow > 0)
+            view.ContextRatio = Math.Min(1.0, (double)sample.ContextTokens.Value / sample.ContextWindow.Value);
         if (sample.HasUsage)
         {
             decimal total = (decimal)sample.InputTokens + sample.OutputTokens;
-            view.FreshLabel = FormatCount(total - sample.CachedTokens) + " fresh tokens";
+            decimal fresh = total - sample.CachedTokens;
+            view.LastTurnTokens = (long)Math.Min(total, long.MaxValue);
+            view.FreshTokens = (long)Math.Min(fresh, long.MaxValue);
+            view.CachedTokens = sample.CachedTokens;
+            view.FreshLabel = FormatCount(fresh) + " fresh tokens";
             view.CacheLabel = total > 0 ? (100m * sample.CachedTokens / total).ToString("0", CultureInfo.InvariantCulture) + "% from cache" : "0% from cache";
         }
         view.Details = settings.Classic ? view.FreshLabel : PhaseLabel(sample.Phase);
@@ -248,9 +267,9 @@ internal sealed class PresenceTray : ApplicationContext
         startup = StartupShortcut.Enabled();
         var menu = new ContextMenu(new[]
         {
-            new MenuItem("Mở Codex Presence", (s, e) => ShowWindow()),
-            new MenuItem("Tạm dừng / Tiếp tục", (s, e) => Change("paused", !controller.ReadView().Paused)),
-            new MenuItem("Thoát", (s, e) => ExitThread())
+            new MenuItem("Open Codex Presence", (s, e) => ShowWindow()),
+            new MenuItem("Pause / Resume sharing", (s, e) => Change("paused", !controller.ReadView().Paused)),
+            new MenuItem("Exit", (s, e) => ExitThread())
         });
         tray = new NotifyIcon { Icon = PresenceArtwork.TrayIcon(), Text = "Codex Presence", Visible = true, ContextMenu = menu };
         tray.DoubleClick += (s, e) => ShowWindow();
@@ -283,9 +302,9 @@ internal sealed class PresenceTray : ApplicationContext
             if (key == "startup") { StartupShortcut.Set(value); startup = StartupShortcut.Enabled(); }
             else controller.Change(key, value);
         }
-        catch (IOException) { MessageBox.Show("Chưa lưu được cài đặt. Kiểm tra quyền ghi thư mục ứng dụng.", "Codex Presence"); }
-        catch (UnauthorizedAccessException) { MessageBox.Show("Windows chưa cho phép lưu cài đặt tại thư mục này.", "Codex Presence"); }
-        catch (COMException) { MessageBox.Show("Chưa cập nhật được lối tắt khởi động Windows.", "Codex Presence"); }
+        catch (IOException) { MessageBox.Show("Couldn't save settings. Check that the app folder is writable.", "Codex Presence"); }
+        catch (UnauthorizedAccessException) { MessageBox.Show("Windows blocked saving settings in this folder.", "Codex Presence"); }
+        catch (COMException) { MessageBox.Show("Couldn't update the Windows startup shortcut.", "Codex Presence"); }
     }
 
     protected override void ExitThreadCore()
@@ -315,7 +334,7 @@ internal sealed class PresenceController
     public PresenceController()
     {
         view = PresenceCard.Compose(new ActivitySample { Phase = "idle", Model = "" }, settings, 0);
-        view.Connection = "Chờ mở Codex";
+        view.Connection = PresenceConnectionStatus.WaitingForCodex;
     }
 
     public PresenceView ReadView()
@@ -325,6 +344,9 @@ internal sealed class PresenceController
             Details = view.Details, State = view.State, Phase = view.Phase, Model = view.Model,
             Connection = view.Connection, StartedAt = view.StartedAt, FreshLabel = view.FreshLabel,
             CacheLabel = view.CacheLabel, HasUsage = view.HasUsage,
+            FreshTokens = view.FreshTokens, CachedTokens = view.CachedTokens, LastTurnTokens = view.LastTurnTokens,
+            ContextTokens = view.ContextTokens, ContextWindow = view.ContextWindow, SessionTokens = view.SessionTokens,
+            ContextRatio = view.ContextRatio,
             Paused = settings.Paused, ShowModel = settings.ShowModel, Animated = settings.Animated, Classic = settings.Classic
         };
     }
@@ -385,7 +407,7 @@ internal sealed class PresenceController
                 lock (gate)
                 {
                     desired = PresenceCard.Compose(sample, settings, start);
-                    desired.Connection = paused ? "Đã tạm dừng chia sẻ" : windowId == 0 ? "Chờ mở Codex" : view.Connection;
+                    desired.Connection = paused ? PresenceConnectionStatus.Paused : windowId == 0 ? PresenceConnectionStatus.WaitingForCodex : view.Connection;
                     view = desired;
                 }
 
@@ -397,7 +419,7 @@ internal sealed class PresenceController
                         if (discord == null || discord.Closed.IsCompleted)
                         {
                             if (discord != null) discord.Dispose();
-                            lock (gate) view.Connection = "Đang kết nối Discord";
+                            lock (gate) view.Connection = PresenceConnectionStatus.Connecting;
                             discord = await DiscordConnection.OpenAsync(stopping);
                             previous = null;
                             nextPublish = DateTime.MinValue;
@@ -409,7 +431,7 @@ internal sealed class PresenceController
                             discord.Dispose();
                             discord = null;
                             previous = null;
-                            lock (gate) view.Connection = "Đã tạm dừng chia sẻ";
+                            lock (gate) view.Connection = PresenceConnectionStatus.Paused;
                         }
                         else if (fingerprint != previous && DateTime.UtcNow >= nextPublish)
                         {
@@ -417,7 +439,7 @@ internal sealed class PresenceController
                             previous = fingerprint;
                             nextPublish = DateTime.UtcNow.AddSeconds(6);
                             failures = 0;
-                            lock (gate) view.Connection = "Đã kết nối Discord";
+                            lock (gate) view.Connection = PresenceConnectionStatus.Connected;
                             if (verify)
                             {
                                 WriteReceipt(receipt);
@@ -433,7 +455,7 @@ internal sealed class PresenceController
                         if (discord != null) discord.Dispose();
                         discord = null;
                         retryAt = DateTime.UtcNow.AddSeconds(Math.Min(30, failures * 3));
-                        lock (gate) view.Connection = "Chờ Discord desktop · đang thử lại";
+                        lock (gate) view.Connection = PresenceConnectionStatus.WaitingForDiscord;
                     }
                 }
                 await Task.Delay(1500, stopping);

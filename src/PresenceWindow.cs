@@ -6,18 +6,24 @@ using System.Windows.Forms;
 
 internal static class PresenceTheme
 {
-    public static readonly Color Background = Color.FromArgb(24, 24, 24);
-    public static readonly Color Sidebar = Color.FromArgb(18, 18, 18);
-    public static readonly Color Surface = Color.FromArgb(33, 33, 33);
-    public static readonly Color Hover = Color.FromArgb(42, 42, 42);
-    public static readonly Color Pressed = Color.FromArgb(52, 52, 52);
-    public static readonly Color Selected = Color.FromArgb(33, 33, 33);
-    public static readonly Color Foreground = Color.FromArgb(223, 223, 223);
-    public static readonly Color Muted = Color.FromArgb(140, 140, 140);
-    public static readonly Color Secondary = Color.FromArgb(186, 186, 186);
-    public static readonly Color Border = Color.FromArgb(42, 42, 42);
-    public static readonly Color Focus = Color.FromArgb(186, 186, 186);
-    public static readonly Color Green = Color.FromArgb(101, 190, 148);
+    public static readonly Color Background = Color.FromArgb(12, 17, 29);
+    public static readonly Color Sidebar = Color.FromArgb(18, 28, 48);
+    public static readonly Color Surface = Color.FromArgb(22, 32, 52);
+    public static readonly Color Hover = Color.FromArgb(42, 60, 94);
+    public static readonly Color Pressed = Color.FromArgb(29, 44, 72);
+    public static readonly Color Selected = Color.FromArgb(38, 57, 91);
+    public static readonly Color Foreground = Color.FromArgb(237, 242, 255);
+    public static readonly Color Secondary = Color.FromArgb(186, 200, 224);
+    public static readonly Color Muted = Color.FromArgb(151, 171, 202);
+    public static readonly Color Border = Color.FromArgb(54, 73, 106);
+    public static readonly Color Accent = Color.FromArgb(181, 211, 255);
+    public static readonly Color AccentStrong = Color.FromArgb(129, 159, 243);
+    public static readonly Color AccentInk = Color.FromArgb(12, 26, 50);
+    public static readonly Color GlassLight = Color.FromArgb(39, 59, 96);
+    public static readonly Color GlassDark = Color.FromArgb(19, 28, 48);
+    public static readonly Color TopLight = Color.FromArgb(96, 125, 174);
+    public static readonly Color Focus = Color.FromArgb(175, 205, 255);
+    public static readonly Color Green = Color.FromArgb(125, 220, 182);
     public const string FontFamily = "Segoe UI";
 }
 
@@ -27,12 +33,19 @@ internal sealed class PresenceWindow : Form
     private readonly Action<string, bool> changeSetting;
     private readonly System.Windows.Forms.Timer refreshTimer;
     private readonly Panel readingColumn;
+    private readonly RoundedSurface sidebar;
     private readonly Panel overview;
     private readonly Panel appearance;
+    private readonly Panel usageRow;
+    private readonly UsageMetricCard freshCard;
+    private readonly UsageMetricCard cacheCard;
+    private readonly UsageMetricCard contextCard;
+    private readonly UsageMetricCard sessionCard;
     private readonly NavigationButton overviewNav;
     private readonly NavigationButton appearanceNav;
     private readonly Label breadcrumb;
     private readonly Label title;
+    private readonly Label titleAccent;
     private readonly Label subtitle;
     private readonly Label connection;
     private readonly StatusDot statusDot;
@@ -41,9 +54,8 @@ internal sealed class PresenceWindow : Form
     private readonly Label elapsed;
     private readonly Label previewStatus;
     private readonly Label pausedNotice;
-    private readonly Label freshValue;
-    private readonly Label cacheValue;
     private readonly Label modelValue;
+    private readonly Label modelStatus;
     private readonly PictureBox artwork;
     private readonly TerminalTile fallbackArtwork;
     private readonly SettingSwitch modelSwitch;
@@ -62,8 +74,8 @@ internal sealed class PresenceWindow : Form
         Text = "Codex Presence";
         Icon = PresenceArtwork.TrayIcon();
         AccessibleName = Text;
-        ClientSize = new Size(960, 620);
-        MinimumSize = new Size(896, 639);
+        ClientSize = new Size(1000, 719);
+        MinimumSize = new Size(920, 656);
         BackColor = PresenceTheme.Background;
         ForeColor = PresenceTheme.Foreground;
         Font = new Font(PresenceTheme.FontFamily, 10F);
@@ -72,123 +84,144 @@ internal sealed class PresenceWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
         DoubleBuffered = true;
 
-        var main = new Panel { Dock = DockStyle.Fill, BackColor = PresenceTheme.Background };
-        var sidebar = new Panel { Dock = DockStyle.Left, Width = 200, BackColor = PresenceTheme.Sidebar };
-        Controls.Add(main);
+        readingColumn = new Panel { Location = new Point(234, 0), Size = new Size(736, 719), BackColor = Color.Transparent };
+        Controls.Add(readingColumn);
+
+        sidebar = new RoundedSurface { Dock = DockStyle.Left, Size = new Size(204, 719), CornerRadius = 0,
+            BackColor = PresenceTheme.Sidebar, BorderColor = PresenceTheme.Border,
+            GlassTop = Color.FromArgb(19, 29, 49), GlassBottom = Color.FromArgb(15, 23, 39) };
         Controls.Add(sidebar);
-        readingColumn = new Panel { Location = new Point(32, 0), Size = new Size(696, 620),
-            BackColor = PresenceTheme.Background };
-        main.Controls.Add(readingColumn);
-        sidebar.Controls.Add(new TerminalTile { Location = new Point(20, 25), Size = new Size(23, 23) });
-        AddLabel(sidebar, "Codex Presence", 52, 24, 140, 24, 10.5F, PresenceTheme.Foreground, FontStyle.Bold);
-        overviewNav = new NavigationButton("Tổng quan", "overview") { Location = new Point(12, 87), Size = new Size(176, 38) };
-        appearanceNav = new NavigationButton("Hiển thị", "appearance") { Location = new Point(12, 131), Size = new Size(176, 38) };
+        sidebar.Controls.Add(new TerminalTile { Location = new Point(20, 26), Size = new Size(40, 40) });
+        AddLabel(sidebar, "Codex Presence", 71, 24, 125, 26, 11F, PresenceTheme.Foreground, FontStyle.Bold);
+        AddLabel(sidebar, "Discord integration", 72, 49, 125, 17, 8F, PresenceTheme.Muted);
+        overviewNav = new NavigationButton("Overview", "overview") { Location = new Point(13, 96), Size = new Size(178, 41), TabIndex = 0 };
+        appearanceNav = new NavigationButton("Display", "appearance") { Location = new Point(13, 144), Size = new Size(178, 41), TabIndex = 1 };
         overviewNav.Click += (sender, args) => SelectPage(false);
         appearanceNav.Click += (sender, args) => SelectPage(true);
         sidebar.Controls.Add(overviewNav);
         sidebar.Controls.Add(appearanceNav);
 
-        var sidebarBottom = new Panel { Dock = DockStyle.Bottom, Height = 77, BackColor = PresenceTheme.Sidebar };
-        sidebar.Controls.Add(sidebarBottom);
-        statusDot = new StatusDot { Location = new Point(22, 27), Size = new Size(8, 8) };
-        sidebarBottom.Controls.Add(statusDot);
-        connection = AddLabel(sidebarBottom, "Đang kết nối Discord", 40, 18, 142, 42, 8.5F, PresenceTheme.Muted);
-        connection.AutoEllipsis = false;
+        var status = new RoundedSurface { Location = new Point(13, 646), Size = new Size(178, 58), CornerRadius = 14,
+            BackColor = PresenceTheme.GlassDark, BorderColor = PresenceTheme.Border, Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
+        sidebar.Controls.Add(status);
+        statusDot = new StatusDot { Location = new Point(12, 17), Size = new Size(8, 8) };
+        status.Controls.Add(statusDot);
+        connection = AddLabel(status, PresenceConnectionStatus.Connecting, 26, 5, 146, 28, 8.5F, PresenceTheme.Foreground);
+        AddLabel(status, "Local IPC · Windows x64", 26, 33, 146, 17, 8F, PresenceTheme.Muted);
 
-        breadcrumb = AddLabel(readingColumn, "Presence", 0, 24, 696, 22, 9F, PresenceTheme.Muted);
-        title = AddLabel(readingColumn, "Hoạt động Codex", 0, 64, 696, 32, 17F, PresenceTheme.Foreground, FontStyle.Bold);
-        subtitle = AddLabel(readingColumn, "Xem trước thẻ hoạt động trên Discord.", 0, 104, 696, 24, 9.5F, PresenceTheme.Secondary);
-        breadcrumb.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        title.Anchor = subtitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        breadcrumb = AddLabel(readingColumn, "GIA HUY  /  CODEX × DISCORD", 1, 23, 500, 18, 8.5F, PresenceTheme.Accent, FontStyle.Bold);
+        title = AddLabel(readingColumn, "Activity", 0, 44, 124, 43, 23F, PresenceTheme.Foreground, FontStyle.Bold);
+        titleAccent = AddLabel(readingColumn, "in Codex", 125, 43, 305, 45, 23F, PresenceTheme.Accent, FontStyle.Italic, "Georgia");
+        subtitle = AddLabel(readingColumn, "Preview the activity card shown on Discord.", 1, 92, 734, 24, 10F, PresenceTheme.Secondary);
+        subtitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-        var footer = new Panel { Dock = DockStyle.Bottom, Height = 96, BackColor = PresenceTheme.Background };
-        readingColumn.Controls.Add(footer);
-        AddDivider(footer, 0, 0, 696);
-        var footerHint = AddLabel(footer, "Trên thẻ Discord: trạng thái, model, token và thời gian", 0, 12, 696, 24, 9F, PresenceTheme.Secondary);
-        footerHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        pauseButton = new RoundedButton { Text = "Tạm dừng", Location = new Point(0, 48), Size = new Size(160, 36), Primary = true };
-        pauseButton.Click += (sender, args) => { changeSetting("paused", !readView().Paused); RefreshView(); };
-        footer.Controls.Add(pauseButton);
-        var reconnect = new RoundedButton { Text = "Kết nối lại Discord", Location = new Point(516, 48), Size = new Size(180, 36) };
-        reconnect.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        reconnect.Click += (sender, args) => changeSetting("reconnect", true);
-        footer.Controls.Add(reconnect);
-
-        overview = new Panel { Location = new Point(0, 148), Size = new Size(696, 320),
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
-            BackColor = PresenceTheme.Background };
+        overview = new Panel { Location = new Point(0, 136), Size = new Size(736, 386),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = Color.Transparent };
         readingColumn.Controls.Add(overview);
-        var preview = new RoundedSurface { Location = new Point(0, 0), Size = new Size(696, 192), CornerRadius = 12,
-            BackColor = PresenceTheme.Surface, BorderColor = PresenceTheme.Border,
+        var preview = new RoundedSurface { Location = Point.Empty, Size = new Size(736, 185), CornerRadius = SurfaceRadius,
+            BackColor = PresenceTheme.Surface, BorderColor = PresenceTheme.Border, Frosted = true,
+            GlassTop = Color.FromArgb(33, 50, 82), GlassBottom = PresenceTheme.GlassDark,
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
         overview.Controls.Add(preview);
-        AddLabel(preview, "Thẻ Discord", 24, 16, 300, 20, 9F, PresenceTheme.Secondary);
-        previewStatus = AddLabel(preview, "Chưa kết nối", 472, 16, 200, 20, 9F, PresenceTheme.Secondary);
-        previewStatus.TextAlign = ContentAlignment.MiddleRight;
-        previewStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        fallbackArtwork = new TerminalTile { Location = new Point(24, 54), Size = new Size(96, 96) };
+        AddLabel(preview, "DISCORD CARD PREVIEW", 21, 12, 240, 27, 8.5F, PresenceTheme.Accent, FontStyle.Bold);
+        var previewBadge = new RoundedSurface { Location = new Point(560, 12), Size = new Size(154, 26), CornerRadius = 13,
+            BackColor = PresenceTheme.Sidebar, BorderColor = PresenceTheme.Border, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        preview.Controls.Add(previewBadge);
+        previewStatus = AddLabel(previewBadge, "Not connected", 3, 1, 148, 24, 8.5F, PresenceTheme.Secondary, FontStyle.Bold);
+        previewStatus.TextAlign = ContentAlignment.MiddleCenter;
+
+        fallbackArtwork = new TerminalTile { Location = new Point(22, 50), Size = new Size(105, 105) };
         preview.Controls.Add(fallbackArtwork);
         artwork = new PictureBox { Location = fallbackArtwork.Location, Size = fallbackArtwork.Size,
-            SizeMode = PictureBoxSizeMode.Zoom, BackColor = PresenceTheme.Surface,
-            AccessibleName = "Ảnh trạng thái Codex", Visible = false, TabStop = false };
+            SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent,
+            AccessibleName = "Codex activity artwork", Visible = false, TabStop = false };
         preview.Controls.Add(artwork);
-        AddLabel(preview, "Codex", 140, 48, 500, 27, 13F, PresenceTheme.Foreground, FontStyle.Bold);
-        details = AddLabel(preview, "Đang chờ Codex", 140, 80, 530, 25, 10.5F, PresenceTheme.Foreground);
-        state = AddLabel(preview, String.Empty, 140, 108, 530, 23, 9.5F, PresenceTheme.Secondary);
-        elapsed = AddLabel(preview, "00:00:00", 140, 141, 530, 23, 9.5F, PresenceTheme.Secondary);
-        details.Anchor = state.Anchor = elapsed.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        pausedNotice = AddLabel(preview, "Đã tạm dừng chia sẻ", 140, 141, 530, 23, 9.5F, PresenceTheme.Muted);
+        AddLabel(preview, "Codex", 149, 49, 410, 27, 14F, PresenceTheme.Foreground, FontStyle.Bold);
+        details = AddLabel(preview, "Waiting for Codex", 150, 79, 556, 24, 11F, PresenceTheme.Foreground);
+        state = AddLabel(preview, String.Empty, 150, 104, 556, 23, 10F, PresenceTheme.Secondary);
+        details.Anchor = state.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        elapsed = AddLabel(preview, "Elapsed  ·  —", 150, 133, 556, 25, 10F, PresenceTheme.Accent, FontStyle.Bold);
+        elapsed.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        pausedNotice = AddLabel(preview, "Sharing paused", 150, 133, 556, 25, 10F, PresenceTheme.Secondary, FontStyle.Bold);
         pausedNotice.Visible = false;
         pausedNotice.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-        AddLabel(overview, "Model hiện tại", 0, 212, 160, 24, 9F, PresenceTheme.Secondary);
-        modelValue = AddLabel(overview, "Chờ phiên Codex", 176, 212, 520, 24, 9.5F, PresenceTheme.Foreground);
-        modelValue.TextAlign = ContentAlignment.MiddleRight;
-        modelValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        AddDivider(overview, 0, 248, 696);
-        AddLabel(overview, "Lượt xử lý gần nhất", 0, 260, 400, 24, 9F, PresenceTheme.Secondary);
-        var stats = new TableLayoutPanel { Location = new Point(0, 288), Size = new Size(696, 28),
-            ColumnCount = 2, RowCount = 1, BackColor = PresenceTheme.Background,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Margin = Padding.Empty, Padding = Padding.Empty };
-        stats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        stats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        overview.Controls.Add(stats);
-        var fresh = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 24, 0), BackColor = PresenceTheme.Background };
-        var cache = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = PresenceTheme.Background };
-        stats.Controls.Add(fresh, 0, 0);
-        stats.Controls.Add(cache, 1, 0);
-        AddLabel(fresh, "Token mới", 0, 0, 152, 28, 9.5F, PresenceTheme.Secondary);
-        AddLabel(cache, "Từ cache", 0, 0, 152, 28, 9.5F, PresenceTheme.Secondary);
-        freshValue = AddLabel(fresh, "—", 152, 0, 172, 28, 11F, PresenceTheme.Foreground);
-        cacheValue = AddLabel(cache, "—", 152, 0, 196, 28, 11F, PresenceTheme.Foreground);
-        freshValue.TextAlign = cacheValue.TextAlign = ContentAlignment.MiddleRight;
-        freshValue.Anchor = cacheValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        usageRow = new Panel { Location = new Point(0, 201), Size = new Size(736, 118), BackColor = Color.Transparent,
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+        overview.Controls.Add(usageRow);
+        freshCard = new UsageMetricCard("Fresh tokens", "fresh", true);
+        cacheCard = new UsageMetricCard("From cache", "cache", false);
+        contextCard = new UsageMetricCard("Context used", "context", false);
+        sessionCard = new UsageMetricCard("Session tokens", "session", false);
+        usageRow.Controls.AddRange(new Control[] { freshCard, cacheCard, contextCard, sessionCard });
 
-        appearance = new Panel { Location = overview.Location, Size = new Size(696, 340), BackColor = PresenceTheme.Background,
+        var modelRow = new RoundedSurface { Location = new Point(0, 335), Size = new Size(736, 51), CornerRadius = 15,
+            BackColor = PresenceTheme.GlassDark, BorderColor = PresenceTheme.Border, Anchor = preview.Anchor };
+        overview.Controls.Add(modelRow);
+        modelRow.Controls.Add(new TerminalTile { Location = new Point(13, 11), Size = new Size(29, 29) });
+        AddLabel(modelRow, "Current model", 51, 10, 110, 31, 9F, PresenceTheme.Secondary);
+        modelStatus = AddLabel(modelRow, "Waiting", 165, 10, 150, 31, 9F, PresenceTheme.Muted, FontStyle.Bold);
+        modelValue = AddLabel(modelRow, "No active model", 323, 10, 396, 31, 10F, PresenceTheme.Accent, FontStyle.Bold);
+        modelValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        modelValue.TextAlign = ContentAlignment.MiddleRight;
+
+        appearance = new RoundedSurface { Location = overview.Location, Size = new Size(736, 277), CornerRadius = SurfaceRadius,
+            BackColor = PresenceTheme.Surface, BorderColor = PresenceTheme.Border, Frosted = true,
+            GlassTop = Color.FromArgb(26, 39, 64), GlassBottom = PresenceTheme.GlassDark,
             Anchor = overview.Anchor, Visible = false };
         readingColumn.Controls.Add(appearance);
-        modelSwitch = AddSetting(appearance, "Hiện tên model", "Đưa model đang dùng vào thẻ Discord.", "showModel", 0);
-        animationSwitch = AddSetting(appearance, "Ảnh động", "Thay đổi hình ảnh theo trạng thái làm việc.", "animated", 71);
-        classicSwitch = AddSetting(appearance, "Thẻ token gọn", "Hiển thị hai dòng token và cache.", "classic", 142);
-        startupSwitch = AddSetting(appearance, "Tự chạy cùng Windows", "Khởi động trong khay hệ thống khi đăng nhập.", "startup", 213);
-        var savedHint = AddLabel(appearance, "Các thay đổi được lưu tự động.", 0, 308, 696, 24, 9F, PresenceTheme.Secondary);
-        savedHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        modelSwitch = AddSetting(appearance, "Show model name", "Include the active model in your Discord card.", "showModel", 13);
+        animationSwitch = AddSetting(appearance, "Animated artwork", "Use artwork that changes with Codex activity.", "animated", 78);
+        classicSwitch = AddSetting(appearance, "Compact token card", "Show fresh tokens and cache usage on two lines.", "classic", 143);
+        startupSwitch = AddSetting(appearance, "Launch at Windows sign-in", "Start Codex Presence in the system tray.", "startup", 208);
+
+        var footer = new Panel { Location = new Point(0, 641), Size = new Size(736, 67), BackColor = Color.Transparent,
+            Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right };
+        readingColumn.Controls.Add(footer);
+        AddDivider(footer, 0, 0, 736);
+        var footerHint = AddLabel(footer, "Prompts and file paths stay on this device.", 1, 5, 736, 20, 9F, PresenceTheme.Secondary);
+        footerHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        var reconnect = new RoundedButton { Text = "Reconnect Discord", Location = new Point(551, 27), Size = new Size(185, 39),
+            Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        reconnect.Click += (sender, args) => changeSetting("reconnect", true);
+        footer.Controls.Add(reconnect);
+        pauseButton = new RoundedButton { Text = "Pause sharing", Location = new Point(0, 27), Size = new Size(178, 39), Primary = true };
+        pauseButton.Click += (sender, args) => { changeSetting("paused", !readView().Paused); RefreshView(); };
+        footer.Controls.Add(pauseButton);
 
         refreshTimer = new System.Windows.Forms.Timer { Interval = 500 };
         refreshTimer.Tick += (sender, args) => RefreshView();
         Shown += (sender, args) => RefreshView();
-        main.Layout += (sender, args) => LayoutReadingColumn(main);
+        Layout += (sender, args) => LayoutReadingColumn();
+        usageRow.SizeChanged += (sender, args) => LayoutUsageRow();
         ResumeLayout(true);
-        LayoutReadingColumn(main);
+        LayoutReadingColumn();
+        LayoutUsageRow();
         SelectPage(false);
     }
 
-    private void LayoutReadingColumn(Control main)
+    private const int SurfaceRadius = 21;
+
+    private void LayoutReadingColumn()
     {
         float scale = DeviceDpi / 96F;
-        int edge = (int)Math.Round(32 * scale);
-        int width = Math.Min((int)Math.Round(760 * scale), Math.Max(0, main.ClientSize.Width - edge * 2));
-        readingColumn.SetBounds((main.ClientSize.Width - width) / 2, 0, width, main.ClientSize.Height);
+        int edge = (int)Math.Round(30 * scale);
+        int mainWidth = ClientSize.Width - sidebar.Width;
+        int width = Math.Min((int)Math.Round(1050 * scale), Math.Max(0, mainWidth - edge * 2));
+        readingColumn.SetBounds(sidebar.Width + (mainWidth - width) / 2, 0, width, ClientSize.Height);
+    }
+
+    private void LayoutUsageRow()
+    {
+        int gap = (int)Math.Round(12 * DeviceDpi / 96F);
+        int count = usageRow.Controls.Count;
+        int usable = Math.Max(0, usageRow.ClientSize.Width - gap * (count - 1));
+        for (int index = 0; index < count; index++)
+        {
+            int left = usable * index / count;
+            int width = usable * (index + 1) / count - left;
+            usageRow.Controls[index].SetBounds(left + gap * index, 0, width, usageRow.ClientSize.Height);
+        }
     }
 
     private void SelectPage(bool settings)
@@ -198,28 +231,28 @@ internal sealed class PresenceWindow : Form
         appearance.Visible = settings;
         overviewNav.Selected = !settings;
         appearanceNav.Selected = settings;
-        breadcrumb.Text = settings ? "Presence  /  Hiển thị" : "Presence";
-        title.Text = settings ? "Hiển thị" : "Hoạt động Codex";
+        breadcrumb.Text = settings ? "PRESENCE SETTINGS" : "DISCORD RICH PRESENCE";
+        title.Text = settings ? "Display" : "Activity";
+        titleAccent.Text = settings ? "settings" : "in Codex";
+        title.Width = TextRenderer.MeasureText(title.Text, title.Font).Width + (int)Math.Ceiling(12 * DeviceDpi / 96F);
+        titleAccent.Left = title.Right + (int)Math.Round(3 * DeviceDpi / 96F);
         RefreshView();
     }
 
     private SettingSwitch AddSetting(Control parent, string label, string description, string key, int y)
     {
-        var row = new Panel { Location = new Point(0, y), Size = new Size(696, 71),
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = PresenceTheme.Background };
-        parent.Controls.Add(row);
-        var name = AddLabel(row, label, 0, 8, 584, 24, 10F, PresenceTheme.Foreground);
-        var explanation = AddLabel(row, description, 0, 36, 584, 24, 9F, PresenceTheme.Secondary);
+        var name = AddLabel(parent, label, 22, y + 5, 564, 25, 11F, PresenceTheme.Foreground, FontStyle.Bold);
+        var explanation = AddLabel(parent, description, 22, y + 31, 564, 21, 9F, PresenceTheme.Secondary);
         name.Anchor = explanation.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        var toggle = new SettingSwitch { AccessibleName = label, Location = new Point(600, 16), Size = new Size(96, 40),
-            BackColor = PresenceTheme.Background, ForeColor = PresenceTheme.Foreground,
+        var toggle = new SettingSwitch { AccessibleName = label, Location = new Point(612, y + 10), Size = new Size(102, 40),
+            ForeColor = PresenceTheme.Foreground,
             Anchor = AnchorStyles.Top | AnchorStyles.Right };
         toggle.CheckedChanged += (sender, args) =>
         {
             if (!refreshing) { changeSetting(key, toggle.Checked); RefreshView(); }
         };
-        row.Controls.Add(toggle);
-        if (y < 213) AddDivider(row, 0, 70, 696);
+        parent.Controls.Add(toggle);
+        if (key != "startup") AddDivider(parent, 22, y + 61, 692);
         return toggle;
     }
 
@@ -230,10 +263,10 @@ internal sealed class PresenceWindow : Form
     }
 
     private static Label AddLabel(Control parent, string text, int x, int y, int width, int height, float size,
-        Color color, FontStyle style = FontStyle.Regular)
+        Color color, FontStyle style = FontStyle.Regular, string fontFamily = PresenceTheme.FontFamily)
     {
         var label = new Label { Text = text, Location = new Point(x, y), Size = new Size(width, height),
-            Font = new Font(PresenceTheme.FontFamily, size, style), ForeColor = color,
+            Font = new Font(fontFamily, size, style), ForeColor = color,
             BackColor = Color.Transparent, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
         parent.Controls.Add(label);
         return label;
@@ -246,32 +279,33 @@ internal sealed class PresenceWindow : Form
         refreshing = true;
         try
         {
-            connection.Text = view.Paused ? "Đã tạm dừng chia sẻ" : view.Connection ?? "Đang kết nối Discord";
-            bool connected = !view.Paused && connection.Text == "Đã kết nối Discord";
+            connection.Text = view.Paused ? PresenceConnectionStatus.Paused : view.Connection ?? PresenceConnectionStatus.Connecting;
+            bool connected = !view.Paused && connection.Text == PresenceConnectionStatus.Connected;
+            bool waitingForCodex = connection.Text == PresenceConnectionStatus.WaitingForCodex;
             statusDot.Active = connected;
-            previewStatus.Text = view.Paused ? "Tạm dừng" : connected ? "Đang chia sẻ"
-                : connection.Text == "Chờ mở Codex" ? "Chờ Codex" : "Chưa kết nối";
+            previewStatus.Text = view.Paused ? "Paused" : connected ? "Sharing live" : waitingForCodex ? "Waiting for Codex" : "Not connected";
             previewStatus.ForeColor = connected ? PresenceTheme.Green : PresenceTheme.Secondary;
-            subtitle.Text = settingsSelected ? "Tùy chỉnh thông tin và hình ảnh trên thẻ Discord."
-                : view.Paused ? "Chia sẻ đang tạm dừng. Bạn vẫn có thể xem trước thẻ."
-                : connected ? "Hoạt động Codex đang được chia sẻ trên Discord."
-                : connection.Text == "Chờ mở Codex" ? "Mở Codex để bắt đầu chia sẻ hoạt động."
-                : "Bản xem trước. Thẻ sẽ được chia sẻ khi Discord kết nối.";
-            details.Text = view.Details ?? "Đang chờ Codex";
+            subtitle.Text = settingsSelected ? "Choose what appears on Discord and how Presence starts. Changes save automatically."
+                : view.Paused ? "Sharing is paused. You can still preview your activity card."
+                : connected ? "This is the activity shown on your Discord profile."
+                : waitingForCodex ? "Open Codex to start previewing your activity."
+                : "Your card will appear on Discord when the desktop app connects.";
+            details.Text = view.Details ?? "Waiting for Codex";
             state.Text = view.State ?? String.Empty;
-            pauseButton.Text = view.Paused ? "Tiếp tục chia sẻ" : "Tạm dừng";
+            pauseButton.Text = view.Paused ? "Resume sharing" : "Pause sharing";
             elapsed.Visible = !view.Paused;
             pausedNotice.Visible = view.Paused;
             if (view.StartedAt > 0)
             {
                 TimeSpan duration = DateTimeOffset.UtcNow - DateTimeOffset.FromUnixTimeSeconds(view.StartedAt);
                 if (duration < TimeSpan.Zero) duration = TimeSpan.Zero;
-                elapsed.Text = String.Format("Thời gian · {0:00}:{1:00}:{2:00}", (long)duration.TotalHours, duration.Minutes, duration.Seconds);
+                elapsed.Text = String.Format("Elapsed  ·  {0:00}:{1:00}:{2:00}", (long)duration.TotalHours, duration.Minutes, duration.Seconds);
             }
-            else elapsed.Text = "Chờ mở Codex";
-            freshValue.Text = view.HasUsage ? (view.FreshLabel ?? "").Replace(" fresh tokens", "") : "—";
-            cacheValue.Text = view.HasUsage ? (view.CacheLabel ?? "").Replace(" from cache", "") : "—";
-            modelValue.Text = String.IsNullOrEmpty(view.Model) ? "Chờ phiên Codex" : view.Model;
+            else elapsed.Text = "Elapsed  ·  —";
+            UpdateUsage(view);
+            modelValue.Text = String.IsNullOrEmpty(view.Model) ? "No active model" : view.Model;
+            modelStatus.Text = view.Paused ? "Sharing paused" : PresenceCard.PhaseLabel(view.Phase);
+            modelStatus.ForeColor = connected ? PresenceTheme.Green : PresenceTheme.Muted;
             modelSwitch.Checked = view.ShowModel;
             animationSwitch.Checked = view.Animated;
             classicSwitch.Checked = view.Classic;
@@ -282,6 +316,50 @@ internal sealed class PresenceWindow : Form
             fallbackArtwork.Visible = image == null;
         }
         finally { refreshing = false; }
+    }
+
+    private void UpdateUsage(PresenceView view)
+    {
+        bool hasTurn = view.HasUsage && view.LastTurnTokens > 0;
+        double? freshShare = hasTurn ? (double)view.FreshTokens / view.LastTurnTokens : (double?)null;
+        double? cacheShare = hasTurn ? (double)view.CachedTokens / view.LastTurnTokens : (double?)null;
+        freshCard.SetValues(view.HasUsage ? PresenceCard.FormatCount(view.FreshTokens) : "—",
+            view.HasUsage ? "Excluding cached tokens" : "No turn recorded", freshShare, "Share of last turn");
+        cacheCard.SetValues(view.HasUsage ? (view.CacheLabel ?? "").Replace(" from cache", "") : "—",
+            view.HasUsage ? PresenceCard.FormatCount(view.CachedTokens) + " cached" : "No turn recorded", cacheShare, "Share of last turn");
+        contextCard.SetValues(view.ContextTokens.HasValue ? PresenceCard.FormatCount(view.ContextTokens.Value) : "—",
+            view.ContextWindow.HasValue ? "of " + PresenceCard.FormatCount(view.ContextWindow.Value) + " capacity" : "Capacity unavailable",
+            view.ContextRatio, "Share of context window");
+        double? sessionShare = hasTurn && view.SessionTokens > 0 && view.LastTurnTokens <= view.SessionTokens
+            ? (double)view.LastTurnTokens / view.SessionTokens.Value : (double?)null;
+        string sessionDetail = sessionShare.HasValue ? sessionShare.Value.ToString("P0", System.Globalization.CultureInfo.InvariantCulture) + " from last turn"
+            : view.SessionTokens.HasValue ? "Includes cached tokens" : "Total unavailable";
+        sessionCard.SetValues(view.SessionTokens.HasValue ? PresenceCard.FormatCount(view.SessionTokens.Value) : "—",
+            sessionDetail, sessionShare, "Last turn share of session");
+    }
+
+    protected override void OnPaintBackground(PaintEventArgs args)
+    {
+        if (ClientSize.Width < 1 || ClientSize.Height < 1) return;
+        PaintCanvas(args.Graphics, ClientRectangle, args.ClipRectangle);
+    }
+
+    internal static void PaintCanvas(Graphics graphics, Rectangle canvas, Rectangle clip)
+    {
+        using (var fill = new SolidBrush(PresenceTheme.Background)) graphics.FillRectangle(fill, clip);
+        var glowBounds = new Rectangle(canvas.X - canvas.Width / 5, canvas.Y - canvas.Height / 2,
+            canvas.Width * 3 / 2, canvas.Height * 3 / 2);
+        using (var shape = new GraphicsPath())
+        {
+            shape.AddEllipse(glowBounds);
+            using (var glow = new PathGradientBrush(shape))
+            {
+                glow.CenterPoint = new PointF(canvas.X + canvas.Width * .63F, canvas.Y + canvas.Height * .06F);
+                glow.CenterColor = Color.FromArgb(36, 57, 95);
+                glow.SurroundColors = new[] { Color.FromArgb(0, 36, 57, 95) };
+                graphics.FillPath(glow, shape);
+            }
+        }
     }
 
     protected override void OnHandleCreated(EventArgs args)
@@ -326,171 +404,443 @@ internal sealed class PresenceWindow : Form
     }
 }
 
-internal sealed class NavigationButton : Button
+internal sealed class NavigationButton : GlassButton
 {
-    private bool selected;
-    private bool hovering;
-    private bool pressed;
     private readonly string kind;
-    public bool Selected { get { return selected; } set { selected = value; Invalidate(); } }
+    public bool Selected
+    {
+        get { return Motion.IsSelected; }
+        set { Motion.Select(value); }
+    }
 
     public NavigationButton(string text, string kind)
     {
         Text = text;
         this.kind = kind;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        Font = new Font(PresenceTheme.FontFamily, 9.5F);
-        ForeColor = PresenceTheme.Foreground;
-        FlatStyle = FlatStyle.Flat;
-        FlatAppearance.BorderSize = 0;
-        Cursor = Cursors.Hand;
+        Font = new Font(PresenceTheme.FontFamily, 9.5F, FontStyle.Bold);
     }
 
     protected override void OnPaint(PaintEventArgs args)
     {
+        PresenceControlPaint.Backdrop(this, args);
+        if (Width < 6 || Height < 6) return;
         Graphics graphics = args.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(PresenceTheme.Sidebar);
         float scale = DeviceDpi / 96F;
-        Color fill = pressed && Enabled ? PresenceTheme.Pressed : hovering && Enabled ? PresenceTheme.Hover : PresenceTheme.Selected;
-        if (selected || hovering || pressed)
-            using (var shape = RoundedSurface.Round(new Rectangle(0, 0, Width - 1, Height - 1), (int)(8 * scale)))
-            using (var brush = new SolidBrush(fill)) graphics.FillPath(brush, shape);
-        using (var pen = new Pen(selected && Enabled ? PresenceTheme.Foreground : PresenceTheme.Muted, 1.4F * scale))
+        Rectangle face = PresenceControlPaint.Face(ClientRectangle, scale, Motion);
+        float opacity = Math.Max(Motion.Selection, Math.Max(Motion.Hover * .75F, Motion.Press));
+        if (opacity > 0)
         {
-            float x = 12 * scale, y = Height / 2F - 7 * scale, step = 14 * scale;
+            Color top = PresenceControlPaint.Mix(PresenceTheme.GlassLight, PresenceTheme.Selected, Motion.Selection);
+            top = PresenceControlPaint.Mix(top, PresenceTheme.Hover, Motion.Hover * .35F);
+            Color bottom = PresenceControlPaint.Mix(PresenceTheme.GlassDark, PresenceTheme.Surface, Motion.Selection);
+            using (var shape = RoundedSurface.Round(face, (int)(12 * scale)))
+            {
+                PresenceControlPaint.Glass(graphics, shape, face, PresenceControlPaint.Alpha(top, opacity),
+                    PresenceControlPaint.Alpha(bottom, opacity), PresenceControlPaint.Alpha(PresenceTheme.Border, opacity), true);
+                if (!Motion.Reduced)
+                    PresenceControlPaint.Spotlight(graphics, shape, face, Motion.Pointer, Motion.Hover * (1F - Motion.Press * .6F));
+            }
+        }
+        if (Motion.Selection > 0F)
+        {
+            int markerWidth = Math.Max(2, (int)Math.Round(3 * scale));
+            int markerHeight = face.Height - (int)Math.Round(16 * scale);
+            if (markerHeight > 0)
+            {
+                var marker = new Rectangle(face.Left + (int)Math.Round(2 * scale), face.Top + (face.Height - markerHeight) / 2,
+                    markerWidth, markerHeight);
+                using (var rail = RoundedSurface.Round(marker, markerWidth / 2))
+                using (var fill = new SolidBrush(PresenceControlPaint.Alpha(PresenceTheme.Accent, Motion.Selection)))
+                    graphics.FillPath(fill, rail);
+            }
+        }
+
+        using (var pen = new Pen(Selected && Enabled ? PresenceTheme.Accent : PresenceTheme.Muted, 1.45F * scale))
+        {
+            float x = face.Left + 10 * scale, y = face.Top + face.Height / 2F - 7 * scale, step = 14 * scale;
             if (kind == "overview")
             {
-                graphics.DrawRectangle(pen, x, y, step, step);
+                using (var outline = RoundedSurface.Round(new Rectangle((int)x, (int)y, (int)step, (int)step), (int)(2.5F * scale)))
+                    graphics.DrawPath(pen, outline);
                 graphics.DrawLine(pen, x, y + step * .42F, x + step, y + step * .42F);
             }
             else
             {
                 graphics.DrawLine(pen, x, y + 3 * scale, x + step, y + 3 * scale);
                 graphics.DrawLine(pen, x, y + 11 * scale, x + step, y + 11 * scale);
-                graphics.DrawRectangle(pen, x + 3 * scale, y, 4 * scale, 6 * scale);
-                graphics.DrawRectangle(pen, x + 8 * scale, y + 8 * scale, 4 * scale, 6 * scale);
+                using (var handle = new SolidBrush(pen.Color))
+                {
+                    graphics.FillEllipse(handle, x + 3 * scale, y + .5F * scale, 5 * scale, 5 * scale);
+                    graphics.FillEllipse(handle, x + 8 * scale, y + 8.5F * scale, 5 * scale, 5 * scale);
+                }
             }
         }
-        TextRenderer.DrawText(graphics, Text, Font, new Rectangle((int)(38 * scale), 0, Width - (int)(44 * scale), Height),
-            !Enabled ? PresenceTheme.Muted : selected ? PresenceTheme.Foreground : PresenceTheme.Secondary,
-            TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-        if (Focused && ShowFocusCues) PresenceControlPaint.Focus(graphics, ClientRectangle, DeviceDpi, PresenceTheme.Focus);
+        Rectangle text = Rectangle.FromLTRB(face.Left + (int)(32 * scale), face.Top, face.Right - (int)(5 * scale), face.Bottom);
+        TextRenderer.DrawText(graphics, Text, Font, text,
+            !Enabled ? PresenceTheme.Muted : Selected ? PresenceTheme.Foreground : PresenceTheme.Secondary,
+            PresenceControlPaint.TextFlags);
+        if (Focused && ShowFocusCues) PresenceControlPaint.Focus(graphics, face, DeviceDpi, PresenceTheme.Focus);
     }
-
-    protected override void OnMouseEnter(EventArgs args) { hovering = true; Invalidate(); base.OnMouseEnter(args); }
-    protected override void OnMouseLeave(EventArgs args) { hovering = false; pressed = false; Invalidate(); base.OnMouseLeave(args); }
-    protected override void OnMouseDown(MouseEventArgs args) { if (args.Button == MouseButtons.Left) pressed = true; Invalidate(); base.OnMouseDown(args); }
-    protected override void OnMouseUp(MouseEventArgs args) { pressed = false; Invalidate(); base.OnMouseUp(args); }
-    protected override void OnKeyDown(KeyEventArgs args) { if (args.KeyCode == Keys.Space || args.KeyCode == Keys.Enter) pressed = true; Invalidate(); base.OnKeyDown(args); }
-    protected override void OnKeyUp(KeyEventArgs args) { pressed = false; Invalidate(); base.OnKeyUp(args); }
-    protected override void OnGotFocus(EventArgs args) { base.OnGotFocus(args); Invalidate(); }
-    protected override void OnLostFocus(EventArgs args) { pressed = false; base.OnLostFocus(args); Invalidate(); }
-    protected override void OnEnabledChanged(EventArgs args) { pressed = false; base.OnEnabledChanged(args); Invalidate(); }
 }
 
-internal sealed class RoundedButton : Button
+internal abstract class GlassButton : Button
 {
-    public bool Primary;
-    private bool hovering;
-    private bool pressed;
-    public RoundedButton()
+    protected readonly PresenceMotion Motion;
+
+    protected GlassButton()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        Font = new Font(PresenceTheme.FontFamily, 9.5F, FontStyle.Bold);
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.ResizeRedraw | ControlStyles.Opaque, true);
+        BackColor = PresenceTheme.Background;
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
         Cursor = Cursors.Hand;
+        UseVisualStyleBackColor = false;
+        Motion = new PresenceMotion(this, true);
+    }
+
+}
+
+internal sealed class RoundedButton : GlassButton
+{
+    public bool Primary;
+
+    public RoundedButton()
+    {
+        Font = new Font(PresenceTheme.FontFamily, 9.5F, FontStyle.Bold);
     }
 
     protected override void OnPaint(PaintEventArgs args)
     {
+        PresenceControlPaint.Backdrop(this, args);
+        if (Width < 6 || Height < 6) return;
         Graphics graphics = args.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(Parent == null ? PresenceTheme.Background : Parent.BackColor);
-        Color fill = !Enabled ? PresenceTheme.Surface
-            : Primary ? (pressed ? PresenceTheme.Secondary : hovering ? Color.FromArgb(207, 207, 207) : PresenceTheme.Foreground)
-            : (pressed ? PresenceTheme.Pressed : hovering ? PresenceTheme.Hover : Color.FromArgb(36, 36, 36));
-        using (var shape = RoundedSurface.Round(new Rectangle(0, 0, Width - 1, Height - 1), (int)(8 * DeviceDpi / 96F)))
-        using (var brush = new SolidBrush(fill))
+        float scale = DeviceDpi / 96F;
+        Rectangle face = PresenceControlPaint.Face(ClientRectangle, scale, Motion);
+        bool accent = Primary && Enabled;
+        Color top = !Enabled ? PresenceTheme.Surface : accent ? PresenceTheme.Accent : PresenceTheme.GlassLight;
+        Color bottom = !Enabled ? PresenceTheme.GlassDark : accent ? PresenceTheme.AccentStrong : PresenceTheme.GlassDark;
+        top = PresenceControlPaint.Mix(top, accent ? Color.White : PresenceTheme.Hover, Motion.Hover * .25F);
+        top = PresenceControlPaint.Mix(top, PresenceTheme.Pressed, Motion.Press * .22F);
+        bottom = PresenceControlPaint.Mix(bottom, PresenceTheme.Pressed, Motion.Press * .22F);
+        Color rim = accent ? PresenceControlPaint.Mix(PresenceTheme.Accent, Color.White, .42F) : PresenceTheme.Border;
+        int radius = Math.Max(4, (int)(11 * scale));
+        using (var shape = RoundedSurface.Round(face, radius))
         {
-            graphics.FillPath(brush, shape);
-            if (!Primary) using (var pen = new Pen(PresenceTheme.Border)) graphics.DrawPath(pen, shape);
+            Rectangle shadowBounds = face;
+            shadowBounds.Y += Math.Max(1, (int)Math.Round(scale));
+            using (var shadow = RoundedSurface.Round(shadowBounds, radius))
+            using (var tint = new SolidBrush(Color.FromArgb((int)(64 + (accent ? 36 : 16) * Motion.Hover),
+                accent ? PresenceTheme.AccentStrong : Color.Black)))
+                graphics.FillPath(tint, shadow);
+            PresenceControlPaint.Glass(graphics, shape, face, top, bottom, rim, true);
+            if (!Motion.Reduced)
+                PresenceControlPaint.Spotlight(graphics, shape, face, Motion.Pointer, Motion.Hover * (1F - Motion.Press));
         }
-        TextRenderer.DrawText(graphics, Text, Font, ClientRectangle, !Enabled ? PresenceTheme.Muted : Primary ? PresenceTheme.Background : PresenceTheme.Foreground,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-        if (Focused && ShowFocusCues) PresenceControlPaint.Focus(graphics, ClientRectangle, DeviceDpi,
-            Primary && Enabled ? PresenceTheme.Background : PresenceTheme.Focus);
+        TextRenderer.DrawText(graphics, Text, Font, face,
+            !Enabled ? PresenceTheme.Muted : accent ? PresenceTheme.AccentInk : PresenceTheme.Foreground,
+            PresenceControlPaint.TextFlags | TextFormatFlags.HorizontalCenter);
+        if (Focused && ShowFocusCues)
+            PresenceControlPaint.Focus(graphics, face, DeviceDpi, accent ? PresenceTheme.AccentInk : PresenceTheme.Focus);
     }
-
-    protected override void OnMouseEnter(EventArgs args) { hovering = true; Invalidate(); base.OnMouseEnter(args); }
-    protected override void OnMouseLeave(EventArgs args) { hovering = false; pressed = false; Invalidate(); base.OnMouseLeave(args); }
-    protected override void OnMouseDown(MouseEventArgs args) { if (args.Button == MouseButtons.Left) pressed = true; Invalidate(); base.OnMouseDown(args); }
-    protected override void OnMouseUp(MouseEventArgs args) { pressed = false; Invalidate(); base.OnMouseUp(args); }
-    protected override void OnKeyDown(KeyEventArgs args) { if (args.KeyCode == Keys.Space || args.KeyCode == Keys.Enter) pressed = true; Invalidate(); base.OnKeyDown(args); }
-    protected override void OnKeyUp(KeyEventArgs args) { pressed = false; Invalidate(); base.OnKeyUp(args); }
-    protected override void OnGotFocus(EventArgs args) { base.OnGotFocus(args); Invalidate(); }
-    protected override void OnLostFocus(EventArgs args) { pressed = false; base.OnLostFocus(args); Invalidate(); }
-    protected override void OnEnabledChanged(EventArgs args) { pressed = false; base.OnEnabledChanged(args); Invalidate(); }
-    protected override void OnTextChanged(EventArgs args) { base.OnTextChanged(args); Invalidate(); }
 }
 
 internal sealed class SettingSwitch : CheckBox
 {
-    private bool hovering;
-    private bool pressed;
+    private readonly PresenceMotion motion;
+    public string OnText = "On";
+    public string OffText = "Off";
+
     public SettingSwitch()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.ResizeRedraw | ControlStyles.Opaque, true);
+        BackColor = PresenceTheme.Background;
         AutoSize = false;
         Font = new Font(PresenceTheme.FontFamily, 9F);
         Cursor = Cursors.Hand;
+        motion = new PresenceMotion(this, false);
     }
 
     protected override void OnPaint(PaintEventArgs args)
     {
+        PresenceControlPaint.Backdrop(this, args);
+        if (Width < 6 || Height < 6) return;
         Graphics graphics = args.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(BackColor);
         float scale = DeviceDpi / 96F;
         int width = (int)(36 * scale), height = (int)(22 * scale);
-        var track = new Rectangle((int)(4 * scale), (Height - height) / 2, width, height);
-        Color fill = !Enabled ? PresenceTheme.Pressed
-            : Checked ? (pressed ? PresenceTheme.Secondary : hovering ? Color.FromArgb(207, 207, 207) : PresenceTheme.Foreground)
-            : (pressed ? Color.FromArgb(110, 110, 110) : hovering ? Color.FromArgb(92, 92, 92) : Color.FromArgb(74, 74, 74));
+        Rectangle face = PresenceControlPaint.Face(ClientRectangle, scale, motion);
+        var track = new Rectangle(face.Left + (int)(2 * scale), face.Top + (face.Height - height) / 2, width, height);
+        float selected = Enabled ? motion.Selection : 0F;
+        Color top = PresenceControlPaint.Mix(PresenceTheme.GlassLight, PresenceTheme.Accent, selected);
+        Color bottom = PresenceControlPaint.Mix(PresenceTheme.GlassDark, PresenceTheme.AccentStrong, selected);
+        top = PresenceControlPaint.Mix(top, Color.White, motion.Hover * .14F);
+        bottom = PresenceControlPaint.Mix(bottom, PresenceTheme.Pressed, motion.Press * .23F);
         using (var shape = RoundedSurface.Round(track, height / 2))
-        using (var brush = new SolidBrush(fill)) graphics.FillPath(brush, shape);
-        int padding = (int)(3 * scale), diameter = height - padding * 2;
-        int thumb = Checked ? track.Right - padding - diameter : track.Left + padding;
-        using (var brush = new SolidBrush(!Enabled ? PresenceTheme.Muted : Checked ? PresenceTheme.Sidebar : PresenceTheme.Foreground))
-            graphics.FillEllipse(brush, thumb, track.Top + padding, diameter, diameter);
-        int textLeft = (int)(48 * scale);
-        TextRenderer.DrawText(graphics, Checked ? "Bật" : "Tắt", Font, new Rectangle(textLeft, 0, Width - textLeft, Height),
-            Enabled ? PresenceTheme.Secondary : PresenceTheme.Muted, TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        {
+            PresenceControlPaint.Glass(graphics, shape, track, top, bottom,
+                PresenceControlPaint.Mix(PresenceTheme.Border, PresenceTheme.Accent, selected), true);
+        }
+
+        int padding = (int)(3 * scale);
+        float diameter = height - padding * 2 - (motion.Reduced ? 0F : motion.Press * scale);
+        float thumb = track.Left + padding + (width - padding * 2 - diameter) * motion.Selection;
+        Color thumbColor = PresenceControlPaint.Mix(PresenceTheme.Foreground, PresenceTheme.AccentInk, selected);
+        using (var brush = new SolidBrush(Enabled ? thumbColor : PresenceTheme.Muted))
+            graphics.FillEllipse(brush, thumb, track.Top + (height - diameter) / 2F, diameter, diameter);
+        int textLeft = track.Right + (int)(8 * scale);
+        TextRenderer.DrawText(graphics, Checked ? OnText : OffText, Font, Rectangle.FromLTRB(textLeft, face.Top, face.Right, face.Bottom),
+            Enabled ? PresenceTheme.Secondary : PresenceTheme.Muted, PresenceControlPaint.TextFlags);
         if (Focused && ShowFocusCues) PresenceControlPaint.Focus(graphics, ClientRectangle, DeviceDpi, PresenceTheme.Focus);
     }
 
-    protected override void OnCheckedChanged(EventArgs args) { base.OnCheckedChanged(args); Invalidate(); }
-    protected override void OnMouseEnter(EventArgs args) { hovering = true; Invalidate(); base.OnMouseEnter(args); }
-    protected override void OnMouseLeave(EventArgs args) { hovering = false; pressed = false; Invalidate(); base.OnMouseLeave(args); }
-    protected override void OnMouseDown(MouseEventArgs args) { if (args.Button == MouseButtons.Left) pressed = true; Invalidate(); base.OnMouseDown(args); }
-    protected override void OnMouseUp(MouseEventArgs args) { pressed = false; Invalidate(); base.OnMouseUp(args); }
-    protected override void OnKeyDown(KeyEventArgs args) { if (args.KeyCode == Keys.Space) pressed = true; Invalidate(); base.OnKeyDown(args); }
-    protected override void OnKeyUp(KeyEventArgs args) { pressed = false; Invalidate(); base.OnKeyUp(args); }
-    protected override void OnGotFocus(EventArgs args) { base.OnGotFocus(args); Invalidate(); }
-    protected override void OnLostFocus(EventArgs args) { pressed = false; base.OnLostFocus(args); Invalidate(); }
-    protected override void OnEnabledChanged(EventArgs args) { pressed = false; base.OnEnabledChanged(args); Invalidate(); }
+    protected override void OnCheckedChanged(EventArgs args)
+    {
+        if (motion != null) motion.Select(Checked);
+        base.OnCheckedChanged(args);
+    }
+}
+
+internal sealed class PresenceMotion
+{
+    private const int ClientAreaAnimation = 0x1042;
+    private readonly Control owner;
+    private readonly Timer timer;
+    private bool hovering, mousePressed, keyPressed, selected;
+    private float hoverFrom, pressFrom, selectionFrom;
+    private float hoverTo, pressTo, selectionTo;
+    private int startedAt, duration;
+
+    public float Hover { get; private set; }
+    public float Press { get; private set; }
+    public float Selection { get; private set; }
+    public Point Pointer { get; private set; }
+    public bool Reduced { get; private set; }
+    public bool IsSelected { get { return selected; } }
+
+    public PresenceMotion(Control owner, bool respondsToEnter)
+    {
+        this.owner = owner;
+        Reduced = !AnimationEnabled();
+        timer = new Timer { Interval = 15 };
+        timer.Tick += Tick;
+        owner.Disposed += (sender, args) => timer.Dispose();
+        owner.MouseEnter += (sender, args) =>
+        {
+            hovering = true;
+            Pointer = owner.PointToClient(Cursor.Position);
+            Update();
+        };
+        owner.MouseMove += (sender, args) =>
+        {
+            Pointer = args.Location;
+            if (hovering && owner.Enabled && !Reduced) owner.Invalidate();
+        };
+        owner.MouseLeave += (sender, args) =>
+        {
+            hovering = false;
+            mousePressed = false;
+            Update();
+        };
+        owner.MouseDown += (sender, args) =>
+        {
+            if (args.Button != MouseButtons.Left) return;
+            mousePressed = true;
+            Pointer = args.Location;
+            Update();
+        };
+        owner.MouseUp += (sender, args) =>
+        {
+            if (args.Button != MouseButtons.Left) return;
+            mousePressed = false;
+            Update();
+        };
+        owner.MouseCaptureChanged += (sender, args) =>
+        {
+            if (!owner.Capture && mousePressed)
+            {
+                mousePressed = false;
+                Update();
+            }
+        };
+        owner.KeyDown += (sender, args) =>
+        {
+            if (args.KeyCode != Keys.Space && (!respondsToEnter || args.KeyCode != Keys.Enter)) return;
+            keyPressed = true;
+            Update();
+        };
+        owner.KeyUp += (sender, args) =>
+        {
+            if (args.KeyCode != Keys.Space && (!respondsToEnter || args.KeyCode != Keys.Enter)) return;
+            keyPressed = false;
+            Update();
+        };
+        owner.GotFocus += (sender, args) => owner.Invalidate();
+        owner.LostFocus += (sender, args) => { keyPressed = false; Update(); };
+        owner.EnabledChanged += (sender, args) => { mousePressed = keyPressed = false; Update(); };
+        owner.VisibleChanged += (sender, args) =>
+        {
+            if (!owner.Visible) { hovering = mousePressed = keyPressed = false; Update(); }
+        };
+    }
+
+    public void Select(bool value)
+    {
+        if (selected == value) return;
+        selected = value;
+        Update();
+    }
+
+    private void Update()
+    {
+        float hover = owner.Enabled && hovering ? 1F : 0F;
+        float press = owner.Enabled && (mousePressed || keyPressed) ? 1F : 0F;
+        float nextSelection = selected ? 1F : 0F;
+        Reduced = !AnimationEnabled();
+        if (Reduced || !owner.Visible || !owner.IsHandleCreated)
+        {
+            timer.Stop();
+            Hover = hoverTo = hover;
+            Press = pressTo = press;
+            Selection = selectionTo = nextSelection;
+        }
+        else if (hover != hoverTo || press != pressTo || nextSelection != selectionTo)
+        {
+            duration = press > pressTo ? 150 : press < pressTo ? 220 : 180;
+            hoverFrom = Hover;
+            pressFrom = Press;
+            selectionFrom = Selection;
+            hoverTo = hover;
+            pressTo = press;
+            selectionTo = nextSelection;
+            startedAt = Environment.TickCount;
+            timer.Start();
+        }
+        owner.Invalidate();
+    }
+
+    private void Tick(object sender, EventArgs args)
+    {
+        float elapsed = unchecked(Environment.TickCount - startedAt);
+        float progress = Math.Min(1F, elapsed / duration);
+        float remainder = 1F - progress;
+        float eased = 1F - remainder * remainder * remainder;
+        Hover = hoverFrom + (hoverTo - hoverFrom) * eased;
+        Press = pressFrom + (pressTo - pressFrom) * eased;
+        Selection = selectionFrom + (selectionTo - selectionFrom) * eased;
+        if (progress >= 1F) timer.Stop();
+        owner.Invalidate();
+    }
+
+    internal static bool AnimationEnabled()
+    {
+        bool enabled;
+        return !SystemInformation.HighContrast &&
+            (!SystemParametersInfo(ClientAreaAnimation, 0, out enabled, 0) || enabled);
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SystemParametersInfo(int action, int parameter, [MarshalAs(UnmanagedType.Bool)] out bool value, int flags);
 }
 
 internal static class PresenceControlPaint
 {
+    public const TextFormatFlags TextFlags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+        TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.PreserveGraphicsClipping |
+        TextFormatFlags.PreserveGraphicsTranslateTransform;
+
+    // Paint only color layers. WinForms transparent button painting can copy adjacent controls.
+    public static void Backdrop(Control control, PaintEventArgs args)
+    {
+        var surface = control.Parent as RoundedSurface;
+        if (surface != null)
+        {
+            using (var fill = new SolidBrush(surface.BackColor)) args.Graphics.FillRectangle(fill, args.ClipRectangle);
+            surface.PaintGlass(args.Graphics, new Rectangle(-control.Left, -control.Top, surface.Width - 1, surface.Height - 1));
+            return;
+        }
+
+        var offset = Point.Empty;
+        Control ancestor = control;
+        while (ancestor.Parent != null && !(ancestor is PresenceWindow))
+        {
+            offset.Offset(ancestor.Location);
+            ancestor = ancestor.Parent;
+        }
+        if (ancestor is PresenceWindow)
+        {
+            PresenceWindow.PaintCanvas(args.Graphics, new Rectangle(new Point(-offset.X, -offset.Y), ancestor.ClientSize), args.ClipRectangle);
+            return;
+        }
+        using (var fill = new SolidBrush(control.BackColor)) args.Graphics.FillRectangle(fill, args.ClipRectangle);
+    }
+
+    public static Color Mix(Color from, Color to, float amount)
+    {
+        return Color.FromArgb((int)(from.A + (to.A - from.A) * amount), (int)(from.R + (to.R - from.R) * amount),
+            (int)(from.G + (to.G - from.G) * amount), (int)(from.B + (to.B - from.B) * amount));
+    }
+
+    public static Color Alpha(Color color, float opacity)
+    {
+        return Color.FromArgb((int)(color.A * opacity), color);
+    }
+
+    public static Rectangle Face(Rectangle bounds, float scale, PresenceMotion motion)
+    {
+        Rectangle face = Rectangle.FromLTRB(1, 2, bounds.Right - 2, bounds.Bottom - 3);
+        if (!motion.Reduced)
+        {
+            int x = (int)Math.Round(face.Width * .018F * motion.Press);
+            int y = (int)Math.Round(face.Height * .022F * motion.Press);
+            face.Inflate(-x, -y);
+            float displacement = (motion.Press - motion.Hover * (1F - motion.Press)) * scale;
+            face.Offset(0, (int)Math.Round(displacement));
+        }
+        return face;
+    }
+
+    public static void Glass(Graphics graphics, GraphicsPath shape, Rectangle bounds, Color top, Color bottom, Color border, bool highlight)
+    {
+        using (var brush = new LinearGradientBrush(bounds, top, bottom, 116F))
+            graphics.FillPath(brush, shape);
+        using (var stroke = new LinearGradientBrush(bounds, highlight ? Alpha(PresenceTheme.TopLight, border.A / 255F) : border, border, 90F))
+        using (var pen = new Pen(stroke))
+            graphics.DrawPath(pen, shape);
+    }
+
+    public static void Spotlight(Graphics graphics, GraphicsPath shape, Rectangle bounds, Point pointer, float intensity)
+    {
+        if (intensity < .025F) return;
+        float radius = Math.Max(bounds.Height, bounds.Width * .36F);
+        using (var beam = new GraphicsPath())
+        {
+            beam.AddEllipse(pointer.X - radius, pointer.Y - radius, radius * 2F, radius * 2F);
+            using (var light = new PathGradientBrush(beam))
+            {
+                light.CenterPoint = pointer;
+                light.CenterColor = Color.FromArgb((int)(38 * intensity), Color.White);
+                light.SurroundColors = new[] { Color.FromArgb(0, Color.White) };
+                GraphicsState state = graphics.Save();
+                graphics.SetClip(shape, CombineMode.Intersect);
+                graphics.FillPath(light, beam);
+                graphics.Restore(state);
+            }
+        }
+    }
+
     public static void Focus(Graphics graphics, Rectangle bounds, int dpi, Color color)
     {
         float scale = dpi / 96F;
         int inset = Math.Max(3, (int)Math.Round(3 * scale));
         bounds.Inflate(-inset, -inset);
-        using (var shape = RoundedSurface.Round(bounds, (int)(5 * scale)))
-        using (var pen = new Pen(color, Math.Max(1F, scale))) graphics.DrawPath(pen, shape);
+        if (bounds.Width <= 0 || bounds.Height <= 0) return;
+        using (var shape = RoundedSurface.Round(bounds, (int)(7 * scale)))
+        using (var pen = new Pen(color, Math.Max(1.4F, 1.25F * scale))) graphics.DrawPath(pen, shape);
     }
 }
 
@@ -498,18 +848,43 @@ internal sealed class RoundedSurface : Panel
 {
     public int CornerRadius = 12;
     public Color BorderColor = PresenceTheme.Border;
-    public RoundedSurface() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); }
+    public bool Frosted;
+    public Color? GlassTop, GlassBottom;
+
+    public RoundedSurface()
+    {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.ResizeRedraw, true);
+    }
 
     protected override void OnPaintBackground(PaintEventArgs args)
     {
-        args.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        args.Graphics.Clear(Parent == null ? BackColor : Parent.BackColor);
-        using (var shape = Round(new Rectangle(0, 0, Width - 1, Height - 1), (int)(CornerRadius * DeviceDpi / 96F)))
-        using (var brush = new SolidBrush(BackColor))
-        using (var pen = new Pen(BorderColor))
+        Graphics graphics = args.Graphics;
+        if (Parent == null)
         {
-            args.Graphics.FillPath(brush, shape);
-            args.Graphics.DrawPath(pen, shape);
+            using (var fill = new SolidBrush(BackColor)) graphics.FillRectangle(fill, args.ClipRectangle);
+        }
+        else
+        {
+            GraphicsState state = graphics.Save();
+            graphics.TranslateTransform(-Left, -Top);
+            Rectangle clip = args.ClipRectangle;
+            clip.Offset(Left, Top);
+            InvokePaintBackground(Parent, new PaintEventArgs(graphics, clip));
+            graphics.Restore(state);
+        }
+        PaintGlass(graphics, new Rectangle(0, 0, Width - 1, Height - 1));
+    }
+
+    internal void PaintGlass(Graphics graphics, Rectangle bounds)
+    {
+        if (bounds.Width < 1 || bounds.Height < 1) return;
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        using (var shape = Round(bounds, (int)(CornerRadius * DeviceDpi / 96F)))
+        {
+            Color top = GlassTop ?? (Frosted ? PresenceTheme.GlassLight : BackColor);
+            Color bottom = GlassBottom ?? (Frosted ? PresenceTheme.GlassDark : BackColor);
+            PresenceControlPaint.Glass(graphics, shape, bounds, top, bottom, BorderColor, Frosted);
         }
     }
 
@@ -530,11 +905,17 @@ internal sealed class StatusDot : Control
 {
     private bool active;
     public bool Active { get { return active; } set { if (active != value) { active = value; Invalidate(); } } }
-    public StatusDot() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); }
+
+    public StatusDot()
+    {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
+    }
+
     protected override void OnPaint(PaintEventArgs args)
     {
         args.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        args.Graphics.Clear(Parent == null ? PresenceTheme.Sidebar : Parent.BackColor);
         using (var brush = new SolidBrush(active ? PresenceTheme.Green : PresenceTheme.Muted))
             args.Graphics.FillEllipse(brush, 0, 0, Width - 1, Height - 1);
     }
@@ -542,25 +923,34 @@ internal sealed class StatusDot : Control
 
 internal sealed class TerminalTile : Control
 {
+    public bool Framed = true;
+
     public TerminalTile()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
-        AccessibleName = "Biểu tượng Codex";
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
+        AccessibleName = "Codex icon";
     }
 
     protected override void OnPaint(PaintEventArgs args)
     {
+        if (Width < 2 || Height < 2) return;
         Graphics graphics = args.Graphics;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(Parent == null ? PresenceTheme.Background : Parent.BackColor);
-        float width = Width;
-        using (var pen = new Pen(PresenceTheme.Foreground, Math.Max(1.7F, width / 22F)))
+        if (Framed)
+        {
+            var bounds = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (var shape = RoundedSurface.Round(bounds, Math.Max(4, Width / 5)))
+                PresenceControlPaint.Glass(graphics, shape, bounds, PresenceTheme.Hover, PresenceTheme.GlassDark, PresenceTheme.Border, true);
+        }
+        using (var pen = new Pen(PresenceTheme.Accent, Math.Max(1.5F, Width / 30F)))
         {
             pen.StartCap = LineCap.Round;
             pen.EndCap = LineCap.Round;
-            graphics.DrawLines(pen, new[] { new PointF(width * .18F, Height * .24F),
-                new PointF(width * .42F, Height * .48F), new PointF(width * .18F, Height * .72F) });
-            graphics.DrawLine(pen, width * .52F, Height * .74F, width * .84F, Height * .74F);
+            graphics.DrawLines(pen, new[] { new PointF(Width * .26F, Height * .32F),
+                new PointF(Width * .44F, Height * .50F), new PointF(Width * .26F, Height * .68F) });
+            graphics.DrawLine(pen, Width * .54F, Height * .68F, Width * .74F, Height * .68F);
         }
     }
 }

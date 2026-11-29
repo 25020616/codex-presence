@@ -13,10 +13,15 @@ internal static class RuntimeChecks
     public static void Main()
     {
         var sample = new ActivitySample { Phase = "coding", Model = "GPT-6.2 Sol", HasUsage = true,
-            InputTokens = 76700, CachedTokens = 75000, OutputTokens = 600 };
+            InputTokens = 76700, CachedTokens = 75000, OutputTokens = 600,
+            ContextTokens = 77300, ContextWindow = 154600, SessionTokens = 442790 };
         var settings = new PresenceSettings();
         var view = PresenceCard.Compose(sample, settings, 1794459653);
         Assert(view.Details == "Writing code · GPT-6.2 Sol" && view.State == "2.3k fresh · 97% cache", "Detailed card math");
+        Assert(view.FreshTokens == 2300 && view.CachedTokens == 75000 && view.LastTurnTokens == 77300 &&
+            view.ContextRatio == .5 && view.SessionTokens == 442790, "Dashboard displays exact use, reported context capacity and cumulative session total");
+        var unavailable = PresenceCard.Compose(new ActivitySample { ContextTokens = 100 }, settings, 1794459653);
+        Assert(!unavailable.ContextRatio.HasValue && !unavailable.SessionTokens.HasValue, "Unknown capacity and session usage must not create a gauge or default total");
         settings.Classic = true;
         view = PresenceCard.Compose(sample, settings, 1794459653);
         Assert(view.Details == "2.3k fresh tokens" && view.State == "97% from cache", "Classic format compatibility");
@@ -27,6 +32,8 @@ internal static class RuntimeChecks
         Assert(view.Details == "Writing code", "Hidden model");
         var payload = PresenceCard.Payload(view);
         Assert((string)((Dictionary<string, object>)payload["assets"])["large_image"] == "codex", "Static artwork");
+        Assert(!payload.ContainsKey("context") && !payload.ContainsKey("session") && !new JavaScriptSerializer().Serialize(payload).Contains("442790"),
+            "New dashboard telemetry stays local");
         CheckRpc(view, false).GetAwaiter().GetResult();
         CheckRpc(view, true).GetAwaiter().GetResult();
         Console.WriteLine("Passed real card math, classic/model/art switches, RPC acknowledgement, PING/PONG, clear, and disconnect recovery.");

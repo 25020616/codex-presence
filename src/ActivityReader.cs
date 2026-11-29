@@ -14,6 +14,7 @@ internal sealed class ActivitySample
     public long InputTokens;
     public long CachedTokens;
     public long OutputTokens;
+    public long? ContextTokens, ContextWindow, SessionTokens;
     public bool HasUsage;
 }
 
@@ -80,7 +81,10 @@ internal sealed class ActivityReader
             HasUsage = latest.HasUsage,
             InputTokens = latest.Input,
             CachedTokens = latest.Cached,
-            OutputTokens = latest.Output
+            OutputTokens = latest.Output,
+            ContextTokens = latest.ContextTokens,
+            ContextWindow = latest.ContextWindow,
+            SessionTokens = latest.SessionTokens
         };
     }
 
@@ -300,16 +304,9 @@ internal sealed class ActivityReader
         {
             if (item == "token_count")
             {
-                Dictionary<string, object> usage = Object(Object(payload, "info"), "last_token_usage");
-                long input, cached, output;
-                if (Count(usage, "input_tokens", out input) && Count(usage, "cached_input_tokens", out cached) &&
-                    Count(usage, "output_tokens", out output) && cached <= input && (input > 0 || output > 0))
-                {
-                    file.Input = input;
-                    file.Cached = cached;
-                    file.Output = output;
-                    file.HasUsage = true;
-                }
+                Dictionary<string, object> info = Object(payload, "info");
+                if (info != null && timestamp >= file.UsageAt)
+                    ReadUsage(info, file, timestamp);
                 if (file.Phase != "idle" && file.Phase != "success" && file.Phase != "error")
                     file.HeartbeatAt = timestamp;
                 return;
@@ -351,6 +348,31 @@ internal sealed class ActivityReader
             if (Text(payload, "channel") == "final") Activity(file, "success", timestamp);
             else if (file.Phase != "success") Activity(file, "thinking", timestamp);
         }
+    }
+
+    private static void ReadUsage(Dictionary<string, object> info, SessionFile file, DateTimeOffset timestamp)
+    {
+        Dictionary<string, object> latest = Object(info, "last_token_usage");
+        Dictionary<string, object> session = Object(info, "total_token_usage");
+        if (latest == null && session == null) return;
+
+        file.UsageAt = timestamp;
+        long input, cached, output;
+        if (Count(latest, "input_tokens", out input) && Count(latest, "cached_input_tokens", out cached) &&
+            Count(latest, "output_tokens", out output) && cached <= input && (input > 0 || output > 0))
+        {
+            file.Input = input;
+            file.Cached = cached;
+            file.Output = output;
+            file.HasUsage = true;
+        }
+
+        long tokens;
+        // Codex uses the most recent usage total as its reported context size. The
+        // cumulative counter is stored separately and can exceed the model window.
+        file.ContextTokens = Count(latest, "total_tokens", out tokens) ? tokens : (long?)null;
+        file.ContextWindow = Count(info, "model_context_window", out tokens) && tokens > 0 ? tokens : (long?)null;
+        file.SessionTokens = Count(session, "total_tokens", out tokens) ? tokens : (long?)null;
     }
 
     private static bool TryContext(Dictionary<string, object> record, SessionFile file, DateTimeOffset now)
@@ -451,8 +473,10 @@ internal sealed class ActivityReader
         public string Phase = "idle";
         public DateTimeOffset ActivityAt;
         public DateTimeOffset HeartbeatAt;
+        public DateTimeOffset UsageAt;
         public bool HasUsage;
         public long Input, Cached, Output;
+        public long? ContextTokens, ContextWindow, SessionTokens;
 
         public void Reset()
         {
@@ -466,8 +490,10 @@ internal sealed class ActivityReader
             Phase = "idle";
             ActivityAt = DateTimeOffset.MinValue;
             HeartbeatAt = DateTimeOffset.MinValue;
+            UsageAt = DateTimeOffset.MinValue;
             HasUsage = false;
             Input = Cached = Output = 0;
+            ContextTokens = ContextWindow = SessionTokens = null;
         }
     }
 }
