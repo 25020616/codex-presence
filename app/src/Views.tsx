@@ -198,7 +198,7 @@ const projectShowcases: readonly ProjectShowcase[] = [
     detailsEmphasis: '× Discord',
     specs: [
       { Icon: Monitor, label: 'Platform', value: 'Windows x64' },
-      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-11-20">Nov 20, 2026</time> },
+      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-11-29">Nov 29, 2026</time> },
       { Icon: FolderCode, label: 'Format', value: 'Portable ZIP' },
     ],
     detailsActions: [

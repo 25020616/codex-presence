@@ -255,7 +255,7 @@
     }
     return [
       {title:'Codex Presence',description:t('Windows app · Codex desktop × Discord','Ứng dụng Windows · Codex desktop × Discord'),href:onProduct(),type:t('Project','Dự án'),keywords:'project app ung dung rich presence'},
-      {title:t('Download Codex Presence for Windows','Tải Codex Presence cho Windows'),description:t('Portable ZIP · Build Nov 20, 2026','ZIP portable · Build 20/11/2026'),href:onProduct('download'),type:t('Download','Bản tải'),keywords:'download exe zip tai xuong'},
+      {title:t('Download Codex Presence for Windows','Tải Codex Presence cho Windows'),description:t('Portable ZIP · Build Nov 29, 2026','ZIP portable · Build 29/11/2026'),href:onProduct('download'),type:t('Download','Bản tải'),keywords:'download exe zip tai xuong'},
       {title:t('Setup guide','Hướng dẫn cài đặt'),description:t('Download, extract and connect to Discord','Tải, giải nén và kết nối với Discord'),href:onProduct('setup'),type:t('Guide','Hướng dẫn'),keywords:'setup install guide help huong dan cai dat su dung'},
       {title:t('Source on GitHub','Mã nguồn trên GitHub'),description:'25020616 / codex-presence',href:repo,type:'GitHub',keywords:'source code git repo csharp ma nguon'},
       {title:t('About Gia Huy','Về Gia Huy'),description:t('Meet the developer behind this workspace','Một chút về người làm ra workspace này'),href:siteRoot+'#about',type:t('About','Giới thiệu'),keywords:'nguyen gia huy developer about'},

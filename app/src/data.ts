@@ -1,7 +1,7 @@
 export const productUrl = 'https://codexpresence.giahuydevtrai.online/'
 export const repoUrl = 'https://github.com/25020616/codex-presence'
-export const release = repoUrl + '/releases/tag/build-2026.11.20'
-export const releaseZip = repoUrl + '/releases/download/build-2026.11.20/CodexPresence-Windows-x64.zip'
+export const release = repoUrl + '/releases/tag/build-2026.11.29'
+export const releaseZip = repoUrl + '/releases/download/build-2026.11.29/CodexPresence-Windows-x64.zip'
 
 export const antigravityUrl = '/antigravity-presence/'
 export const antigravityRepoUrl = 'https://github.com/25020616/AntigravityPresence'
@@ -15,11 +15,11 @@ export const email = 'giahuydeeptry2007@gmail.com'
 
 export const previewImages = {
   codex: {
-    src: '/assets/codex-presence.jpg',
-    width: 962,
-    height: 652,
+    src: '/assets/codex-presence-overview-en.png',
+    width: 1000,
+    height: 719,
     title: 'Codex Presence preview',
-    alt: 'Screenshot of Codex Presence showing the Discord activity card',
+    alt: 'English Codex Presence window showing the Discord activity card, four token progress bars, and sharing controls',
   },
   healthy: {
     src: '/assets/healthy-calculator.jpg',
@@ -54,7 +54,7 @@ export const searchItems: readonly {
   { title: 'Antigravity Presence on GitHub', description: '25020616 / AntigravityPresence', href: antigravityRepoUrl, type: 'GitHub', icon: 'antigravity', keywords: 'antigravity source code git repo csharp ma nguon' },
   { title: 'Codex Presence', description: 'Windows app · Codex desktop × Discord', href: productUrl, type: 'Project', icon: 'codex', keywords: 'project app ung dung rich presence discord' },
   { title: 'HealthyCalculator', description: 'Web app · Gram-based nutrition, TDEE & cloud sync', href: healthyUrl, type: 'Project', icon: 'healthy', keywords: 'project web nutrition calo calories tdee bmr usda food health dinh duong khau phan' },
-  { title: 'Download Codex Presence for Windows', description: 'Portable ZIP · Nov 20, 2026 build', href: productUrl + '#download', type: 'Download', icon: 'codex', keywords: 'download exe zip tai xuong ban tai' },
+  { title: 'Download Codex Presence for Windows', description: 'Portable ZIP · Nov 29, 2026 build', href: productUrl + '#download', type: 'Download', icon: 'codex', keywords: 'download exe zip tai xuong ban tai' },
   { title: 'Codex Presence setup guide', description: 'Download, extract, and connect to Discord', href: productUrl + '#setup', type: 'Guide', icon: 'codex', keywords: 'setup install help huong dan cai dat su dung' },
   { title: 'Codex Presence on GitHub', description: '25020616 / codex-presence', href: repoUrl, type: 'GitHub', icon: 'codex', keywords: 'source code git repo csharp ma nguon codex' },
   { title: 'HealthyCalculator on GitHub', description: '25020616 / HealthyCalculator', href: healthyRepoUrl, type: 'GitHub', icon: 'healthy', keywords: 'source code git repo react typescript firebase usda ma nguon healthy' },
