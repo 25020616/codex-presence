@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   Activity, ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CalendarDays, Cloud, Copy,
-  Database, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, Plus, Radar, Scale,
+  Database, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, MonitorPlay, Plus, Radar, Scale,
   Search, Sparkles, Terminal, UserRound, ZoomIn,
   type LucideIcon,
 } from 'lucide-react'
 import { Button, Card, LinkButton, PageHeading, RevealRow } from './ui'
 import {
-  antigravityReleaseZip, antigravityRepoUrl, antigravityUrl, email, healthyRepoUrl, healthyUrl,
+  antigravityReleaseZip, antigravityRepoUrl, antigravityUrl, auraWallReleaseZip, auraWallRepoUrl, auraWallUrl,
+  email, healthyRepoUrl, healthyUrl,
   previewImages, productUrl, profileUrl, radarReleaseZip, radarRepoUrl, radarUrl, repoUrl, type PreviewKey, type View,
 } from './data'
 import './views.css'
@@ -58,6 +59,7 @@ function ShortcutMenu() {
         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 430, damping: 31 }}>
         <p className="pv-eyebrow">Workspace shortcuts</p>
+        <LinkButton variant="quiet" href={auraWallUrl} onClick={() => setOpen(false)}><MonitorPlay size={16} /> AuraWall</LinkButton>
         <LinkButton variant="quiet" href={radarUrl} onClick={() => setOpen(false)}><Radar size={16} /> AI Session Radar</LinkButton>
         <LinkButton variant="quiet" href={antigravityUrl} onClick={() => setOpen(false)}><Sparkles size={16} /> Antigravity Presence</LinkButton>
         <LinkButton variant="quiet" href={healthyUrl} onClick={() => setOpen(false)}><Leaf size={16} /> HealthyCalculator</LinkButton>
@@ -70,9 +72,9 @@ function ShortcutMenu() {
 }
 
 const workspaceFacts: readonly Fact[] = [
-  { label: 'My projects', value: '04', note: 'Radar · Codex · Healthy · Antigravity', Icon: FolderCode, href: './#projects', spotlight: true },
-  { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · Browser SPA', Icon: Monitor, href: './#projects' },
-  { label: 'Stack', value: 'C# · React', note: 'WinForms · TypeScript · Firebase', Icon: Braces, href: './#about' },
+  { label: 'My projects', value: '05', note: 'AuraWall · Radar · Codex · Healthy · Antigravity', Icon: FolderCode, href: './#projects', spotlight: true },
+  { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · Direct3D 11 · SPA', Icon: Monitor, href: './#projects' },
+  { label: 'Stack', value: 'C# · React', note: 'Direct3D 11 · HLSL · TypeScript', Icon: Braces, href: './#about' },
   { label: 'Source code', value: 'GitHub', note: '25020616 · open source', Icon: GitFork, href: profileUrl, external: true },
 ]
 
@@ -143,9 +145,9 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
       </Card>
     </RevealRow>
     <RevealRow className="pv-resource-row" aria-label="Project shortcuts">
+      <ResourceCard icon={MonitorPlay} label="AuraWall" detail="~13 MB RAM · 0% GPU Game Freeze · AMD CAS <2K" href={auraWallUrl} />
       <ResourceCard icon={Radar} label="AI Session Radar" detail="Alt+Space search, Vault, Resume & Discord RPC" href={radarUrl} />
-      <ResourceCard icon={Sparkles} label="Antigravity Presence" detail="Fresh tokens, cache hits & Discord RPC" href={antigravityUrl} />
-      <ResourceCard icon={FolderCode} label="All projects (#01 – #04)" detail="Radar · Codex · Healthy · Antigravity" href="./#projects" />
+      <ResourceCard icon={FolderCode} label="All projects (#01 – #05)" detail="Codex · Healthy · Antigravity · Radar · AuraWall" href="./#projects" />
     </RevealRow>
   </>
 }
@@ -287,6 +289,34 @@ const projectShowcases: readonly ProjectShowcase[] = [
       { label: 'Setup guide', href: radarUrl + '#setup' },
       { label: 'Download ZIP', href: radarReleaseZip, external: true, variant: 'primary' },
       { label: 'Source on GitHub', href: radarRepoUrl, external: true },
+    ],
+  },
+  {
+    id: 'aurawall',
+    index: '#05',
+    category: 'Desktop application',
+    Icon: MonitorPlay,
+    title: 'AuraWall',
+    subtitle: 'C# · Direct3D 11 · HLSL · Media Foundation · Windows x64',
+    url: auraWallUrl,
+    openLabel: 'Open AuraWall',
+    zoomLabel: 'Enlarge the AuraWall Studio screenshot',
+    preview: 'aurawall',
+    description: 'Ultra-light Windows live wallpaper engine (~13 MB RAM) with Zero-VRAM Game Mode Freeze (video turns into a 0% GPU static image in games and resumes at the exact second), automatic AMD FidelityFX CAS sharpening below 2K, 6 built-in 4K shaders, and hover-to-play video previews.',
+    ctaLabel: 'Explore AuraWall',
+    detailsEyebrow: 'Release details',
+    detailsLead: 'Direct3D 11',
+    detailsEmphasis: 'Live Wallpapers',
+    specs: [
+      { Icon: Monitor, label: 'Platform', value: 'Windows 11 24H2 / 10 x64' },
+      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-12-02">Dec 2, 2026</time> },
+      { Icon: Activity, label: 'Engine', value: '~13 MB RAM · 0% GPU Freeze · CAS <2K' },
+      { Icon: Scale, label: 'License', value: 'MIT Open Source' },
+    ],
+    detailsActions: [
+      { label: 'Setup guide', href: auraWallUrl + '#setup' },
+      { label: 'Download ZIP', href: auraWallReleaseZip, external: true, variant: 'primary' },
+      { label: 'Source on GitHub', href: auraWallRepoUrl, external: true },
     ],
   },
 ]

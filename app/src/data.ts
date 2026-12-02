@@ -15,6 +15,12 @@ export const radarReleaseZip = radarRepoUrl + '/releases/download/build-2026.11.
 
 export const healthyUrl = 'https://healthycalculator.giahuydevtrai.online/'
 export const healthyRepoUrl = 'https://github.com/25020616/HealthyCalculator'
+
+export const auraWallUrl = 'https://aurawallpaper.giahuydevtrai.online/'
+export const auraWallRepoUrl = 'https://github.com/25020616/AuraWall'
+export const auraWallRelease = auraWallRepoUrl + '/releases/tag/build-2026.12.02'
+export const auraWallReleaseZip = auraWallRepoUrl + '/releases/download/build-2026.12.02/AuraWall-Windows-x64.zip'
+
 export const profileUrl = 'https://github.com/25020616'
 export const email = 'giahuydeeptry2007@gmail.com'
 
@@ -47,10 +53,17 @@ export const previewImages = {
     title: 'AI Session Radar preview',
     alt: 'Screenshot of AI Session Radar showing token and cache telemetry, daily and per-repo breakdowns, cache alerts, and sidebar navigation including Account Vault and Discord Presence',
   },
+  aurawall: {
+    src: '/assets/aurawall.jpg',
+    width: 1100,
+    height: 800,
+    title: 'AuraWall Studio preview',
+    alt: 'Screenshot of AuraWall Studio running at 13.1 MB RAM with live 4K shaders, AMD CAS auto-sharpening below 2K, Zero-VRAM Game Mode Freeze, and hover video preview',
+  },
 } as const
 
 export type PreviewKey = keyof typeof previewImages
-export type SearchItemIcon = 'radar' | 'codex' | 'antigravity' | 'healthy' | 'about' | 'contact'
+export type SearchItemIcon = 'aurawall' | 'radar' | 'codex' | 'antigravity' | 'healthy' | 'about' | 'contact'
 
 export const searchItems: readonly {
   title: string
@@ -60,6 +73,9 @@ export const searchItems: readonly {
   icon: SearchItemIcon
   keywords: string
 }[] = [
+  { title: 'AuraWall', description: 'Windows app · Ultra-light Direct3D 11 live wallpaper engine (~13 MB RAM, 0% GPU Game Mode, AMD CAS <2K)', href: auraWallUrl, type: 'Project', icon: 'aurawall', keywords: 'project app aurawall aura wallpaper engine live video 0% gpu game mode freeze amd cas 2k sharpen hover preview shader windows' },
+  { title: 'Download AuraWall for Windows', description: 'Portable ZIP · 483 KB · Dec 2, 2026 build', href: auraWallUrl + '#download', type: 'Download', icon: 'aurawall', keywords: 'aurawall wallpaper download exe zip tai xuong sha256' },
+  { title: 'AuraWall on GitHub', description: '25020616 / AuraWall', href: auraWallRepoUrl, type: 'GitHub', icon: 'aurawall', keywords: 'aurawall source code git repo csharp direct3d hlsl ma nguon' },
   { title: 'AI Session Radar', description: 'Windows app · Search, Token Radar, Resume, Vault & Discord RPC', href: radarUrl, type: 'Project', icon: 'radar', keywords: 'project app ai session radar antigravity codex alt space fts5 search token cache handoff resume vault discord rich presence' },
   { title: 'Download AI Session Radar for Windows', description: 'Portable ZIP · Nov 30, 2026 build', href: radarUrl + '#download', type: 'Download', icon: 'radar', keywords: 'ai session radar download exe zip tai xuong sha256' },
   { title: 'AI Session Radar setup guide', description: 'Alt+Space Spotlight, Account Vault & Discord Presence', href: radarUrl + '#setup', type: 'Guide', icon: 'radar', keywords: 'ai session radar setup install help huong dan vault doi acc' },
