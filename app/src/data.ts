@@ -21,6 +21,10 @@ export const auraWallRepoUrl = 'https://github.com/25020616/AuraWall'
 export const auraWallRelease = auraWallRepoUrl + '/releases/tag/build-2026.12.02'
 export const auraWallReleaseZip = auraWallRepoUrl + '/releases/download/build-2026.12.02/AuraWall-Windows-x64.zip'
 
+export const ghsubUrl = 'https://ghsubstudio.giahuydevtrai.online/'
+export const ghsubRepoUrl = 'https://github.com/25020616/GHSubStudio'
+export const ghsubDownloadZip = ghsubRepoUrl + '/archive/refs/heads/main.zip'
+
 export const profileUrl = 'https://github.com/25020616'
 export const email = 'giahuydeeptry2007@gmail.com'
 
@@ -60,10 +64,17 @@ export const previewImages = {
     title: 'AuraWall Studio preview',
     alt: 'Screenshot of AuraWall Studio running at 13.1 MB RAM with live 4K shaders, AMD CAS auto-sharpening below 2K, Zero-VRAM Game Mode Freeze, and hover video preview',
   },
+  ghsub: {
+    src: '/assets/ghsub-studio.jpg',
+    width: 1360,
+    height: 850,
+    title: 'GHSub Studio preview',
+    alt: 'Screenshot of GHSub Studio showing auto-detected corner watermark ROI with live ZuuSub glass pill preview, hardsub removal controls, Gemini 3.8 failover, and bilingual script editor',
+  },
 } as const
 
 export type PreviewKey = keyof typeof previewImages
-export type SearchItemIcon = 'aurawall' | 'radar' | 'codex' | 'antigravity' | 'healthy' | 'about' | 'contact'
+export type SearchItemIcon = 'ghsub' | 'aurawall' | 'radar' | 'codex' | 'antigravity' | 'healthy' | 'about' | 'contact'
 
 export const searchItems: readonly {
   title: string
@@ -73,6 +84,9 @@ export const searchItems: readonly {
   icon: SearchItemIcon
   keywords: string
 }[] = [
+  { title: 'GHSub Studio', description: 'Windows app · AI Hardsub/Watermark → ZuuSub, EN/VI Translation (Gemini 3.x / Groq / Offline) & RTX Voice Cloning', href: ghsubUrl, type: 'Project', icon: 'ghsub', keywords: 'project app ghsub ghsub studio subviet zuusub subtitle hardsub watermark delogo lama ai inpainting dubbing voice clone seed-vc fish elevenlabs gemini 3.8 groq offline whisper rapidocr viet hoa long tieng video' },
+  { title: 'Download GHSub Studio for Windows', description: 'Open Source ZIP · v2.0 · Electron + Python AI + FFmpeg', href: ghsubUrl + '#download', type: 'Download', icon: 'ghsub', keywords: 'ghsub download zip setup tai xuong cai dat' },
+  { title: 'GHSub Studio on GitHub', description: '25020616 / GHSubStudio', href: ghsubRepoUrl, type: 'GitHub', icon: 'ghsub', keywords: 'ghsub source code git repo electron python ai ma nguon' },
   { title: 'AuraWall', description: 'Windows app · Ultra-light Direct3D 11 live wallpaper engine (~13 MB RAM, 0% GPU Game Mode, AMD CAS <2K)', href: auraWallUrl, type: 'Project', icon: 'aurawall', keywords: 'project app aurawall aura wallpaper engine live video 0% gpu game mode freeze amd cas 2k sharpen hover preview shader windows' },
   { title: 'Download AuraWall for Windows', description: 'Portable ZIP · 483 KB · Dec 2, 2026 build', href: auraWallUrl + '#download', type: 'Download', icon: 'aurawall', keywords: 'aurawall wallpaper download exe zip tai xuong sha256' },
   { title: 'AuraWall on GitHub', description: '25020616 / AuraWall', href: auraWallRepoUrl, type: 'GitHub', icon: 'aurawall', keywords: 'aurawall source code git repo csharp direct3d hlsl ma nguon' },

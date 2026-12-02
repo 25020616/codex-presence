@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  Activity, ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CalendarDays, Cloud, Copy,
+  Activity, ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CalendarDays, Captions, Cloud, Copy,
   Database, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, MonitorPlay, Plus, Radar, Scale,
   Search, Sparkles, Terminal, UserRound, ZoomIn,
   type LucideIcon,
@@ -9,7 +9,7 @@ import {
 import { Button, Card, LinkButton, PageHeading, RevealRow } from './ui'
 import {
   antigravityReleaseZip, antigravityRepoUrl, antigravityUrl, auraWallReleaseZip, auraWallRepoUrl, auraWallUrl,
-  email, healthyRepoUrl, healthyUrl,
+  email, ghsubDownloadZip, ghsubRepoUrl, ghsubUrl, healthyRepoUrl, healthyUrl,
   previewImages, productUrl, profileUrl, radarReleaseZip, radarRepoUrl, radarUrl, repoUrl, type PreviewKey, type View,
 } from './data'
 import './views.css'
@@ -59,6 +59,7 @@ function ShortcutMenu() {
         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 430, damping: 31 }}>
         <p className="pv-eyebrow">Workspace shortcuts</p>
+        <LinkButton variant="quiet" href={ghsubUrl} onClick={() => setOpen(false)}><Captions size={16} /> GHSub Studio</LinkButton>
         <LinkButton variant="quiet" href={auraWallUrl} onClick={() => setOpen(false)}><MonitorPlay size={16} /> AuraWall</LinkButton>
         <LinkButton variant="quiet" href={radarUrl} onClick={() => setOpen(false)}><Radar size={16} /> AI Session Radar</LinkButton>
         <LinkButton variant="quiet" href={antigravityUrl} onClick={() => setOpen(false)}><Sparkles size={16} /> Antigravity Presence</LinkButton>
@@ -72,9 +73,9 @@ function ShortcutMenu() {
 }
 
 const workspaceFacts: readonly Fact[] = [
-  { label: 'My projects', value: '05', note: 'AuraWall · Radar · Codex · Healthy · Antigravity', Icon: FolderCode, href: './#projects', spotlight: true },
-  { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · Direct3D 11 · SPA', Icon: Monitor, href: './#projects' },
-  { label: 'Stack', value: 'C# · React', note: 'Direct3D 11 · HLSL · TypeScript', Icon: Braces, href: './#about' },
+  { label: 'My projects', value: '06', note: 'GHSub · AuraWall · Radar · Codex · Healthy · Antigravity', Icon: FolderCode, href: './#projects', spotlight: true },
+  { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · Direct3D 11 · Electron · SPA', Icon: Monitor, href: './#projects' },
+  { label: 'Stack', value: 'C# · React · AI', note: 'Direct3D 11 · Electron · Python · TypeScript', Icon: Braces, href: './#about' },
   { label: 'Source code', value: 'GitHub', note: '25020616 · open source', Icon: GitFork, href: profileUrl, external: true },
 ]
 
@@ -145,9 +146,9 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
       </Card>
     </RevealRow>
     <RevealRow className="pv-resource-row" aria-label="Project shortcuts">
+      <ResourceCard icon={Captions} label="GHSub Studio" detail="AI Hardsub/Watermark → ZuuSub · RTX Voice Cloning" href={ghsubUrl} />
       <ResourceCard icon={MonitorPlay} label="AuraWall" detail="~13 MB RAM · 0% GPU Game Freeze · AMD CAS <2K" href={auraWallUrl} />
-      <ResourceCard icon={Radar} label="AI Session Radar" detail="Alt+Space search, Vault, Resume & Discord RPC" href={radarUrl} />
-      <ResourceCard icon={FolderCode} label="All projects (#01 – #05)" detail="Codex · Healthy · Antigravity · Radar · AuraWall" href="./#projects" />
+      <ResourceCard icon={FolderCode} label="All projects (#01 – #06)" detail="GHSub · AuraWall · Radar · Codex · Healthy · Antigravity" href="./#projects" />
     </RevealRow>
   </>
 }
@@ -317,6 +318,34 @@ const projectShowcases: readonly ProjectShowcase[] = [
       { label: 'Setup guide', href: auraWallUrl + '#setup' },
       { label: 'Download ZIP', href: auraWallReleaseZip, external: true, variant: 'primary' },
       { label: 'Source on GitHub', href: auraWallRepoUrl, external: true },
+    ],
+  },
+  {
+    id: 'ghsub-studio',
+    index: '#06',
+    category: 'Desktop application',
+    Icon: Captions,
+    title: 'GHSub Studio',
+    subtitle: 'Electron · Python AI · DirectML · RTX CUDA · FFmpeg',
+    url: ghsubUrl,
+    openLabel: 'Open GHSub Studio',
+    zoomLabel: 'Enlarge the GHSub Studio screenshot',
+    preview: 'ghsub',
+    description: 'Windows AI video localization studio: LaMa AI hardsub removal, offline 4-corner auto watermark detection & ZuuSub replacement, sense-for-sense VI/EN translation (Offline, Groq Free, Gemini 3.x 9-model failover), VFR-safe export, and RTX Seed-VC + Cloud cross-lingual voice cloning.',
+    ctaLabel: 'Explore GHSub Studio',
+    detailsEyebrow: 'Release details',
+    detailsLead: 'AI Localization',
+    detailsEmphasis: '× Voice Cloning',
+    specs: [
+      { Icon: Monitor, label: 'Platform', value: 'Windows 11 / 10 x64' },
+      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-12-02">Dec 2, 2026</time> },
+      { Icon: Activity, label: 'AI Engine', value: 'LaMa · Whisper · Seed-VC · Gemini 3.x' },
+      { Icon: Scale, label: 'License', value: 'MIT Open Source' },
+    ],
+    detailsActions: [
+      { label: 'Setup guide', href: ghsubUrl + '#setup' },
+      { label: 'Download ZIP', href: ghsubDownloadZip, external: true, variant: 'primary' },
+      { label: 'Source on GitHub', href: ghsubRepoUrl, external: true },
     ],
   },
 ]
