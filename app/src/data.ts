@@ -58,11 +58,11 @@ export const previewImages = {
     alt: 'Screenshot of AI Session Radar showing token and cache telemetry, daily and per-repo breakdowns, cache alerts, and sidebar navigation including Account Vault and Discord Presence',
   },
   aurawall: {
-    src: '/assets/aurawall.jpg',
+    src: '/assets/aurawall.jpg?v=2',
     width: 1100,
     height: 800,
     title: 'AuraWall Studio preview',
-    alt: 'Screenshot of AuraWall Studio running at 13.1 MB RAM with live 4K shaders, AMD CAS auto-sharpening below 2K, Zero-VRAM Game Mode Freeze, and hover video preview',
+    alt: 'English AuraWall Studio window running at 13.1 MB RAM with live 4K shaders, AMD CAS auto-sharpening below 2K, Zero-VRAM Game Mode Freeze, EN/VI switcher, and hover video preview',
   },
   ghsub: {
     src: '/assets/ghsub-studio.jpg',
@@ -88,7 +88,7 @@ export const searchItems: readonly {
   { title: 'Download GHSub Studio for Windows', description: 'Open Source ZIP · v2.0 · Electron + Python AI + FFmpeg', href: ghsubUrl + '#download', type: 'Download', icon: 'ghsub', keywords: 'ghsub download zip setup tai xuong cai dat' },
   { title: 'GHSub Studio on GitHub', description: '25020616 / GHSubStudio', href: ghsubRepoUrl, type: 'GitHub', icon: 'ghsub', keywords: 'ghsub source code git repo electron python ai ma nguon' },
   { title: 'AuraWall', description: 'Windows app · Ultra-light Direct3D 11 live wallpaper engine (~13 MB RAM, 0% GPU Game Mode, AMD CAS <2K)', href: auraWallUrl, type: 'Project', icon: 'aurawall', keywords: 'project app aurawall aura wallpaper engine live video 0% gpu game mode freeze amd cas 2k sharpen hover preview shader windows' },
-  { title: 'Download AuraWall for Windows', description: 'Portable ZIP · 483 KB · Dec 2, 2026 build', href: auraWallUrl + '#download', type: 'Download', icon: 'aurawall', keywords: 'aurawall wallpaper download exe zip tai xuong sha256' },
+  { title: 'Download AuraWall for Windows', description: 'Portable ZIP · 494 KB · English & Vietnamese UI', href: auraWallUrl + '#download', type: 'Download', icon: 'aurawall', keywords: 'aurawall wallpaper download exe zip tai xuong sha256' },
   { title: 'AuraWall on GitHub', description: '25020616 / AuraWall', href: auraWallRepoUrl, type: 'GitHub', icon: 'aurawall', keywords: 'aurawall source code git repo csharp direct3d hlsl ma nguon' },
   { title: 'AI Session Radar', description: 'Windows app · Search, Token Radar, Resume, Vault & Discord RPC', href: radarUrl, type: 'Project', icon: 'radar', keywords: 'project app ai session radar antigravity codex alt space fts5 search token cache handoff resume vault discord rich presence' },
   { title: 'Download AI Session Radar for Windows', description: 'Portable ZIP · Nov 30, 2026 build', href: radarUrl + '#download', type: 'Download', icon: 'radar', keywords: 'ai session radar download exe zip tai xuong sha256' },
