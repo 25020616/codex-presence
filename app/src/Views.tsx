@@ -65,7 +65,7 @@ function ShortcutMenu() {
         <LinkButton variant="quiet" href={antigravityUrl} onClick={() => setOpen(false)}><Sparkles size={16} /> Antigravity Presence</LinkButton>
         <LinkButton variant="quiet" href={healthyUrl} onClick={() => setOpen(false)}><Leaf size={16} /> HealthyCalculator</LinkButton>
         <LinkButton variant="quiet" href={setupUrl} onClick={() => setOpen(false)}><Terminal size={16} /> Codex setup guide</LinkButton>
-        <LinkButton variant="quiet" href={profileUrl} target="_blank" rel="noopener" onClick={() => setOpen(false)}><Github size={16} /> GitHub source</LinkButton>
+        <LinkButton variant="quiet" href={profileUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><Github size={16} /> GitHub source</LinkButton>
         <LinkButton variant="quiet" href="./#contact" onClick={() => setOpen(false)}><Mail size={16} /> Get in touch</LinkButton>
       </motion.div>}
     </AnimatePresence>
@@ -84,7 +84,7 @@ type Fact = { label: string; value: string; note: string; Icon: LucideIcon; href
 function FactCard({ fact }: { fact: Fact }) {
   const { label, value, note, Icon, href, spotlight, external } = fact
   return <Card className={'pv-fact ' + (spotlight ? 'pv-fact-primary' : '')}>
-    <LinkButton variant="quiet" className="pv-fact-link" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+    <LinkButton variant="quiet" className="pv-fact-link" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
       <span className="pv-fact-heading"><span className="pv-mark"><Icon size={15} /></span><span>{label}</span><span className="pv-corner" aria-hidden><ArrowUpRight size={15} /></span></span>
       <span className="pv-fact-value">{value}</span>
       <span className="pv-fact-note">{note}</span>
@@ -155,7 +155,7 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
 
 function ResourceCard({ icon: Icon, label, detail, href, external }: { icon: LucideIcon; label: string; detail: string; href: string; external?: boolean }) {
   return <Card className="pv-resource">
-    <LinkButton variant="quiet" className="pv-resource-link" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+    <LinkButton variant="quiet" className="pv-resource-link" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
       <span className="pv-mark"><Icon size={18} /></span><span className="pv-resource-copy"><strong>{label}</strong><small>{detail}</small></span><span className="pv-corner" aria-hidden><ArrowUpRight size={15} /></span>
     </LinkButton>
   </Card>
@@ -377,7 +377,7 @@ function ProjectRow({ project, onZoom }: { project: ProjectShowcase; onZoom: (pr
       <div className="pv-details-actions">
         {project.detailsActions.map(action => (
           <LinkButton key={action.label} variant={action.variant ?? 'secondary'} href={action.href}
-            target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener' : undefined}>
+            target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener noreferrer' : undefined}>
             {action.label} <ArrowUpRight size={15} />
           </LinkButton>
         ))}
@@ -391,7 +391,7 @@ function Projects({ onZoom }: Pick<PortfolioProps, 'onZoom'>) {
     <PageHeading title="Things" emphasis="I build." eyebrow="Projects"
       description="Small ideas turned into desktop and web tools you can open and use every day."
       actions={<>
-        <LinkButton variant="secondary" href={profileUrl} target="_blank" rel="noopener"><Github size={17} /> All on GitHub</LinkButton>
+        <LinkButton variant="secondary" href={profileUrl} target="_blank" rel="noopener noreferrer"><Github size={17} /> All on GitHub</LinkButton>
         <LinkButton variant="primary" href={healthyUrl}><Leaf size={16} /> HealthyCalculator</LinkButton>
       </>} />
     {projectShowcases.map(project => <ProjectRow key={project.id} project={project} onZoom={onZoom} />)}
@@ -402,7 +402,7 @@ function About() {
   return <>
     <PageHeading title="Hi, I’m" emphasis="Gia Huy." eyebrow="About me"
       description="I like turning small, practical problems into tools you can open and use."
-      actions={<><LinkButton variant="secondary" href={profileUrl} target="_blank" rel="noopener"><Github size={17} /> My GitHub</LinkButton><LinkButton variant="primary" href="./#contact"><Mail size={16} /> Get in touch</LinkButton></>} />
+      actions={<><LinkButton variant="secondary" href={profileUrl} target="_blank" rel="noopener noreferrer"><Github size={17} /> My GitHub</LinkButton><LinkButton variant="primary" href="./#contact"><Mail size={16} /> Get in touch</LinkButton></>} />
     <RevealRow className="pv-about-grid">
       <Card className="pv-about-bio">
         <div className="pv-about-avatar float-text float-secondary" aria-hidden>GH</div>

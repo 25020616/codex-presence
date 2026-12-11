@@ -153,7 +153,7 @@ export function App() {
           <Button variant="quiet" className="chrome-search" onClick={openSearch} aria-label="Search the site"><Search size={17}/><span>Search projects, downloads, and guides…</span><kbd><Command size={11}/> K</kbd></Button>
         </motion.div>
         <motion.div className="chrome-tools" {...boot(.16)}>
-          <LinkButton variant="quiet" className="header-github" href="https://github.com/25020616" target="_blank" rel="noopener" aria-label="Gia Huy on GitHub"><Github size={17}/></LinkButton>
+          <LinkButton variant="quiet" className="header-github" href="https://github.com/25020616" target="_blank" rel="noopener noreferrer" aria-label="Gia Huy on GitHub"><Github size={17}/></LinkButton>
           <Button className="share-button" onClick={() => copy(location.href, 'page link')} aria-label="Share"><Share2 size={16}/><span>Share</span></Button>
           <div className="menu-anchor mobile-menu">
             <Button variant="icon" aria-label="Open navigation menu" aria-expanded={menu === 'mobile'} onClick={event => openMenu('mobile', event.currentTarget)}><Menu size={19}/></Button>
@@ -187,7 +187,7 @@ export function App() {
       </AnimatePresence>
     </main>
 
-    <footer className="app-footer"><span>© {new Date().getFullYear()} <strong>Nguyễn Gia Huy</strong></span><div><a href={ghsubUrl}>GHSub Studio <ArrowUpRight size={12}/></a><a href={auraWallUrl}>AuraWall <ArrowUpRight size={12}/></a><a href={radarUrl}>AI Session Radar</a><a href={antigravityUrl}>Antigravity Presence</a><a href={healthyUrl}>HealthyCalculator <ArrowUpRight size={12}/></a><a href="/crm/">Code XR CRM</a><a href={profileUrl} target="_blank" rel="noopener">GitHub <ArrowUpRight size={12}/></a><a href={'mailto:' + email}>Contact <ArrowUpRight size={12}/></a></div></footer>
+    <footer className="app-footer"><span>© {new Date().getFullYear()} <strong>Nguyễn Gia Huy</strong></span><div><a href={ghsubUrl}>GHSub Studio <ArrowUpRight size={12}/></a><a href={auraWallUrl}>AuraWall <ArrowUpRight size={12}/></a><a href={radarUrl}>AI Session Radar</a><a href={antigravityUrl}>Antigravity Presence</a><a href={healthyUrl}>HealthyCalculator <ArrowUpRight size={12}/></a><a href="/crm/">Code XR CRM</a><a href={profileUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={12}/></a><a href={'mailto:' + email}>Contact <ArrowUpRight size={12}/></a></div></footer>
     {dialog === 'search' && <SearchPalette onClose={() => setDialog(undefined)}/>}
     {dialog && dialog !== 'search' && (() => {
       const preview = previewImages[dialog]

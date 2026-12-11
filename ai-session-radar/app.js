@@ -1,5 +1,14 @@
 'use strict';
 (() => {
+  if (window.self !== window.top && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
+    let crossOrigin = true;
+    try { crossOrigin = window.top.location.origin !== window.location.origin; } catch { crossOrigin = true; }
+    if (crossOrigin) {
+      document.documentElement.style.display = 'none';
+      try { window.top.location.replace(window.location.href); } catch {}
+      return;
+    }
+  }
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
 
@@ -261,7 +270,7 @@
       const a = document.createElement('a');
       a.className = 'palette-result' + (i === 0 ? ' is-selected' : '');
       a.href = item.href;
-      if (item.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+      if (item.ext) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       a.innerHTML = `<span class="palette-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/></svg></span><span><strong></strong><small></small></span><span class="palette-type"></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
       a.querySelector('strong').textContent = item.title;
       a.querySelector('small').textContent = item.desc;
