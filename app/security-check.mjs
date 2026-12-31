@@ -9,9 +9,8 @@ const siteDir = path.resolve(appDir, '..')
 const htmlTargets = [
   { file: 'index.html', requireSri: true, baseDir: siteDir },
   { file: 'crm/index.html', requireSri: true, baseDir: path.join(siteDir, 'crm') },
+  { file: 'auraplay/index.html', requireSri: true, baseDir: path.join(siteDir, 'auraplay') },
   { file: 'ai-session-radar/index.html', requireSri: true, baseDir: path.join(siteDir, 'ai-session-radar') },
-  { file: 'antigravity-presence/index.html', requireSri: true, baseDir: path.join(siteDir, 'antigravity-presence') },
-  { file: 'codex-presence.html', requireSri: true, baseDir: siteDir },
 ]
 
 const errors = []

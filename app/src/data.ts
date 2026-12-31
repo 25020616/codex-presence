@@ -1,12 +1,7 @@
-export const productUrl = 'https://codexpresence.giahuydevtrai.online/'
-export const repoUrl = 'https://github.com/25020616/codex-presence'
-export const release = repoUrl + '/releases/tag/build-2026.11.29'
-export const releaseZip = repoUrl + '/releases/download/build-2026.11.29/CodexPresence-Windows-x64.zip'
-
-export const antigravityUrl = '/antigravity-presence/'
-export const antigravityRepoUrl = 'https://github.com/25020616/AntigravityPresence'
-export const antigravityRelease = antigravityRepoUrl + '/releases/tag/build-2026.11.29'
-export const antigravityReleaseZip = antigravityRepoUrl + '/releases/download/build-2026.11.29/AntigravityPresence-Windows-x64.zip'
+export const auraPlayUrl = '/auraplay/'
+export const auraPlayRepoUrl = 'https://github.com/25020616/AuraPlay'
+export const auraPlayRelease = auraPlayRepoUrl + '/releases/tag/v1.0.0'
+export const auraPlayInstaller = auraPlayRepoUrl + '/releases/download/v1.0.0/AuraPlay-Setup.exe'
 
 export const radarUrl = '/ai-session-radar/'
 export const radarRepoUrl = 'https://github.com/25020616/AISessionRadar'
@@ -16,11 +11,6 @@ export const radarReleaseZip = radarRepoUrl + '/releases/download/build-2026.11.
 export const healthyUrl = 'https://healthycalculator.giahuydevtrai.online/'
 export const healthyRepoUrl = 'https://github.com/25020616/HealthyCalculator'
 
-export const auraWallUrl = 'https://aurawallpaper.giahuydevtrai.online/'
-export const auraWallRepoUrl = 'https://github.com/25020616/AuraWall'
-export const auraWallRelease = auraWallRepoUrl + '/releases/tag/build-2026.12.02'
-export const auraWallReleaseZip = auraWallRepoUrl + '/releases/download/build-2026.12.02/AuraWall-Windows-x64.zip'
-
 export const ghsubUrl = 'https://ghsubstudio.giahuydevtrai.online/'
 export const ghsubRepoUrl = 'https://github.com/25020616/GHSubStudio'
 export const ghsubDownloadZip = ghsubRepoUrl + '/archive/refs/heads/main.zip'
@@ -29,12 +19,12 @@ export const profileUrl = 'https://github.com/25020616'
 export const email = 'giahuydeeptry2007@gmail.com'
 
 export const previewImages = {
-  codex: {
-    src: '/assets/codex-presence-overview-en.png',
-    width: 1000,
-    height: 719,
-    title: 'Codex Presence preview',
-    alt: 'English Codex Presence window showing the Discord activity card, four token progress bars, and sharing controls',
+  auraplay: {
+    src: '/assets/auraplay.jpg',
+    width: 1360,
+    height: 820,
+    title: 'AuraPlay preview',
+    alt: 'AuraPlay Spatial Liquid Glass Spotify stage with word-by-word lyrics, live desktop music wallpaper status, queue sidebar, and floating glass controls',
   },
   healthy: {
     src: '/assets/healthy-calculator.jpg',
@@ -43,26 +33,12 @@ export const previewImages = {
     title: 'HealthyCalculator preview',
     alt: 'Screenshot of HealthyCalculator showing daily calorie total, nutrition history, and meal log',
   },
-  antigravity: {
-    src: '/assets/antigravity-presence.jpg',
-    width: 956,
-    height: 635,
-    title: 'Antigravity Presence preview',
-    alt: 'Screenshot of Antigravity Presence showing live Discord card, fresh tokens, cache hit rate, and session totals',
-  },
   radar: {
     src: '/assets/ai-session-radar.jpg',
     width: 960,
     height: 641,
     title: 'AI Session Radar preview',
-    alt: 'Screenshot of AI Session Radar showing token and cache telemetry, daily and per-repo breakdowns, cache alerts, and sidebar navigation including Account Vault and Discord Presence',
-  },
-  aurawall: {
-    src: '/assets/aurawall.jpg?v=2',
-    width: 1100,
-    height: 800,
-    title: 'AuraWall Studio preview',
-    alt: 'English AuraWall Studio window running at 13.1 MB RAM with live 4K shaders, AMD CAS auto-sharpening below 2K, Zero-VRAM Game Mode Freeze, EN/VI switcher, and hover video preview',
+    alt: 'Screenshot of AI Session Radar showing token and cache telemetry, daily and per-repo breakdowns, cache alerts, Account Vault, and Codex and Antigravity Rich Presence for Discord',
   },
   ghsub: {
     src: '/assets/ghsub-studio.jpg',
@@ -74,7 +50,7 @@ export const previewImages = {
 } as const
 
 export type PreviewKey = keyof typeof previewImages
-export type SearchItemIcon = 'ghsub' | 'aurawall' | 'radar' | 'codex' | 'antigravity' | 'healthy' | 'about' | 'contact'
+export type SearchItemIcon = 'auraplay' | 'ghsub' | 'radar' | 'healthy' | 'about' | 'contact'
 
 export const searchItems: readonly {
   title: string
@@ -84,25 +60,18 @@ export const searchItems: readonly {
   icon: SearchItemIcon
   keywords: string
 }[] = [
+  { title: 'AuraPlay', description: 'Windows app · Spatial Liquid Glass Spotify Stage, Word-by-Word Lyrics, Live Music Wallpaper & 200% Audio Booster', href: auraPlayUrl, type: 'Project', icon: 'auraplay', keywords: 'project app auraplay spotify lyrics karaoke ttml krc live music wallpaper audio booster 200% wasapi mini player liquid glass windows' },
+  { title: 'Download AuraPlay for Windows', description: '1-Click Installer · v1.0.0 · AuraPlay-Setup.exe (1.83 MiB)', href: auraPlayUrl + '#download', type: 'Download', icon: 'auraplay', keywords: 'auraplay download setup exe installer tai xuong sha256 spotify' },
+  { title: 'AuraPlay setup & hotkeys', description: 'Zero-auth Spotify sync, shortcuts & Live Wallpaper controls', href: auraPlayUrl + '#setup', type: 'Guide', icon: 'auraplay', keywords: 'auraplay setup guide hotkeys shortcuts huong dan cai dat' },
+  { title: 'AuraPlay on GitHub', description: '25020616 / AuraPlay', href: auraPlayRepoUrl, type: 'GitHub', icon: 'auraplay', keywords: 'auraplay source code git repo csharp wasapi smtc ma nguon' },
+  { title: 'AI Session Radar (Codex and Antigravity Rich Presence for Discord)', description: 'Windows app · Codex & Antigravity Discord RPC, Alt+Space FTS5 Search, Token Radar, Resume & Vault', href: radarUrl, type: 'Project', icon: 'radar', keywords: 'project app ai session radar antigravity codex rich presence discord rpc alt space fts5 search token cache handoff resume vault' },
+  { title: 'Download AI Session Radar for Windows', description: 'Portable ZIP · Nov 30, 2026 build', href: radarUrl + '#download', type: 'Download', icon: 'radar', keywords: 'ai session radar download exe zip tai xuong sha256 codex antigravity' },
+  { title: 'AI Session Radar setup guide', description: 'Alt+Space Spotlight, Account Vault & Codex/Antigravity Discord RPC', href: radarUrl + '#setup', type: 'Guide', icon: 'radar', keywords: 'ai session radar setup install help huong dan vault doi acc discord presence' },
+  { title: 'AI Session Radar on GitHub', description: '25020616 / AISessionRadar', href: radarRepoUrl, type: 'GitHub', icon: 'radar', keywords: 'ai session radar source code git repo csharp ma nguon' },
   { title: 'GHSub Studio', description: 'Windows app · AI Hardsub/Watermark → ZuuSub, EN/VI Translation (Gemini 3.x / Groq / Offline) & RTX Voice Cloning', href: ghsubUrl, type: 'Project', icon: 'ghsub', keywords: 'project app ghsub ghsub studio subviet zuusub subtitle hardsub watermark delogo lama ai inpainting dubbing voice clone seed-vc fish elevenlabs gemini 3.8 groq offline whisper rapidocr viet hoa long tieng video' },
   { title: 'Download GHSub Studio for Windows', description: 'Open Source ZIP · v2.0 · Electron + Python AI + FFmpeg', href: ghsubUrl + '#download', type: 'Download', icon: 'ghsub', keywords: 'ghsub download zip setup tai xuong cai dat' },
   { title: 'GHSub Studio on GitHub', description: '25020616 / GHSubStudio', href: ghsubRepoUrl, type: 'GitHub', icon: 'ghsub', keywords: 'ghsub source code git repo electron python ai ma nguon' },
-  { title: 'AuraWall', description: 'Windows app · Ultra-light Direct3D 11 live wallpaper engine (~13 MB RAM, 0% GPU Game Mode, AMD CAS <2K)', href: auraWallUrl, type: 'Project', icon: 'aurawall', keywords: 'project app aurawall aura wallpaper engine live video 0% gpu game mode freeze amd cas 2k sharpen hover preview shader windows' },
-  { title: 'Download AuraWall for Windows', description: 'Portable ZIP · 494 KB · English & Vietnamese UI', href: auraWallUrl + '#download', type: 'Download', icon: 'aurawall', keywords: 'aurawall wallpaper download exe zip tai xuong sha256' },
-  { title: 'AuraWall on GitHub', description: '25020616 / AuraWall', href: auraWallRepoUrl, type: 'GitHub', icon: 'aurawall', keywords: 'aurawall source code git repo csharp direct3d hlsl ma nguon' },
-  { title: 'AI Session Radar', description: 'Windows app · Search, Token Radar, Resume, Vault & Discord RPC', href: radarUrl, type: 'Project', icon: 'radar', keywords: 'project app ai session radar antigravity codex alt space fts5 search token cache handoff resume vault discord rich presence' },
-  { title: 'Download AI Session Radar for Windows', description: 'Portable ZIP · Nov 30, 2026 build', href: radarUrl + '#download', type: 'Download', icon: 'radar', keywords: 'ai session radar download exe zip tai xuong sha256' },
-  { title: 'AI Session Radar setup guide', description: 'Alt+Space Spotlight, Account Vault & Discord Presence', href: radarUrl + '#setup', type: 'Guide', icon: 'radar', keywords: 'ai session radar setup install help huong dan vault doi acc' },
-  { title: 'AI Session Radar on GitHub', description: '25020616 / AISessionRadar', href: radarRepoUrl, type: 'GitHub', icon: 'radar', keywords: 'ai session radar source code git repo csharp ma nguon' },
-  { title: 'Antigravity Presence', description: 'Windows app · Antigravity × Discord Rich Presence', href: antigravityUrl, type: 'Project', icon: 'antigravity', keywords: 'project app antigravity rich presence discord fresh token cache telemetry' },
-  { title: 'Download Antigravity Presence for Windows', description: 'Portable ZIP · Nov 29, 2026 build', href: antigravityUrl + '#download', type: 'Download', icon: 'antigravity', keywords: 'antigravity download exe zip tai xuong sha256' },
-  { title: 'Antigravity Presence setup guide', description: 'Download, extract, and share Antigravity tokens', href: antigravityUrl + '#setup', type: 'Guide', icon: 'antigravity', keywords: 'antigravity setup install help huong dan' },
-  { title: 'Antigravity Presence on GitHub', description: '25020616 / AntigravityPresence', href: antigravityRepoUrl, type: 'GitHub', icon: 'antigravity', keywords: 'antigravity source code git repo csharp ma nguon' },
-  { title: 'Codex Presence', description: 'Windows app · Codex desktop × Discord', href: productUrl, type: 'Project', icon: 'codex', keywords: 'project app ung dung rich presence discord' },
   { title: 'HealthyCalculator', description: 'Web app · Gram-based nutrition, TDEE & cloud sync', href: healthyUrl, type: 'Project', icon: 'healthy', keywords: 'project web nutrition calo calories tdee bmr usda food health dinh duong khau phan' },
-  { title: 'Download Codex Presence for Windows', description: 'Portable ZIP · Nov 29, 2026 build', href: productUrl + '#download', type: 'Download', icon: 'codex', keywords: 'download exe zip tai xuong ban tai' },
-  { title: 'Codex Presence setup guide', description: 'Download, extract, and connect to Discord', href: productUrl + '#setup', type: 'Guide', icon: 'codex', keywords: 'setup install help huong dan cai dat su dung' },
-  { title: 'Codex Presence on GitHub', description: '25020616 / codex-presence', href: repoUrl, type: 'GitHub', icon: 'codex', keywords: 'source code git repo csharp ma nguon codex' },
   { title: 'HealthyCalculator on GitHub', description: '25020616 / HealthyCalculator', href: healthyRepoUrl, type: 'GitHub', icon: 'healthy', keywords: 'source code git repo react typescript firebase usda ma nguon healthy' },
   { title: 'About Gia Huy', description: 'Meet the developer behind this workspace', href: '/#about', type: 'About', icon: 'about', keywords: 'nguyen gia huy developer about' },
   { title: 'Contact Gia Huy', description: email, href: '/#contact', type: 'Contact', icon: 'contact', keywords: 'contact email mail lien he ket noi' },

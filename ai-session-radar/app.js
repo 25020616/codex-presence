@@ -235,11 +235,9 @@
       { title: t('Download AI Session Radar (Windows x64)', 'Tải AI Session Radar (Windows x64)'), desc: t('Portable ZIP · Build Nov 30, 2026 · SHA-256 verified', 'ZIP Portable · Build 30/11/2026 · Kèm SHA-256'), href: '#download', type: t('Download', 'Bản tải'), kw: 'download zip exe tai xuong sha256 checksum' },
       { title: t('Frequently Asked Questions', 'Câu hỏi thường gặp'), desc: t('Account Vault, Zero-Waste Resume & Discord privacy', 'Account Vault, Zero-Waste Resume & bảo mật Discord'), href: '#faq', type: 'FAQ', kw: 'faq questions privacy security hoi dap' },
       { title: 'AI Session Radar on GitHub', desc: '25020616 / AISessionRadar', href: 'https://github.com/25020616/AISessionRadar', type: 'GitHub', kw: 'github repo source code csharp ma nguon', ext: true },
-      { title: 'Gia Huy Portfolio', desc: 'giahuydevtrai.online · All projects (#01 – #06)', href: '/', type: t('Portfolio', 'Trang chủ'), kw: 'home portfolio projects ghsub aurawall codex antigravity healthy' },
+      { title: 'Gia Huy Portfolio', desc: 'giahuydevtrai.online · All projects (#01 – #04)', href: '/', type: t('Portfolio', 'Trang chủ'), kw: 'home portfolio projects auraplay ghsub radar healthy' },
+      { title: 'AuraPlay', desc: 'Spatial Liquid Glass Spotify Stage, Word Lyrics, Live Wallpaper & 200% Boost', href: '/auraplay/', type: t('Project', 'Dự án'), kw: 'auraplay spotify lyrics wallpaper audio boost mini player' },
       { title: 'GHSub Studio', desc: 'AI video localization, LaMa removal & voice cloning', href: 'https://ghsubstudio.giahuydevtrai.online/', type: t('Project', 'Dự án'), kw: 'ghsub studio subtitle video ai' },
-      { title: 'AuraWall', desc: 'Ultra-light Direct3D 11 live wallpaper engine', href: 'https://aurawallpaper.giahuydevtrai.online/', type: t('Project', 'Dự án'), kw: 'aurawall wallpaper direct3d' },
-      { title: 'Antigravity Presence', desc: 'Standalone Antigravity × Discord Rich Presence', href: '/antigravity-presence/', type: t('Project', 'Dự án'), kw: 'antigravity presence discord' },
-      { title: 'Codex Presence', desc: 'Codex desktop × Discord Rich Presence', href: 'https://codexpresence.giahuydevtrai.online/', type: t('Project', 'Dự án'), kw: 'codex presence discord' },
       { title: 'HealthyCalculator', desc: 'Gram-based nutrition, TDEE & cloud sync', href: 'https://healthycalculator.giahuydevtrai.online/', type: t('Project', 'Dự án'), kw: 'healthy calculator nutrition' }
     ];
   }

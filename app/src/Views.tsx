@@ -2,15 +2,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   Activity, ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, CalendarDays, Captions, Cloud, Copy,
-  Database, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, MonitorPlay, Plus, Radar, Scale,
-  Search, Sparkles, Terminal, UserRound, ZoomIn,
+  Database, Disc3, FolderCode, GitFork, Github, Globe, Leaf, Mail, Monitor, Plus, Radar, Scale,
+  Search, ZoomIn,
   type LucideIcon,
 } from 'lucide-react'
 import { Button, Card, LinkButton, PageHeading, RevealRow } from './ui'
 import {
-  antigravityReleaseZip, antigravityRepoUrl, antigravityUrl, auraWallReleaseZip, auraWallRepoUrl, auraWallUrl,
+  auraPlayInstaller, auraPlayRepoUrl, auraPlayUrl,
   email, ghsubDownloadZip, ghsubRepoUrl, ghsubUrl, healthyRepoUrl, healthyUrl,
-  previewImages, productUrl, profileUrl, radarReleaseZip, radarRepoUrl, radarUrl, repoUrl, type PreviewKey, type View,
+  previewImages, profileUrl, radarReleaseZip, radarRepoUrl, radarUrl, type PreviewKey, type View,
 } from './data'
 import './views.css'
 
@@ -21,9 +21,9 @@ type PortfolioProps = {
   onCopy: (text: string, label: string) => void | Promise<void>
 }
 
-const downloadUrl = productUrl + '#download'
-const setupUrl = productUrl + '#setup'
-const toolset = ['C# / WinForms', 'React / TypeScript', 'Tailwind CSS', 'Firebase', 'HTML / CSS', 'Git / GitHub']
+const downloadUrl = auraPlayUrl + '#download'
+const setupUrl = auraPlayUrl + '#setup'
+const toolset = ['C# / WinForms', 'React / TypeScript', 'Tailwind CSS', 'Firebase', 'Electron / Python AI', 'Git / GitHub']
 
 function ShortcutMenu() {
   const [open, setOpen] = useState(false)
@@ -59,12 +59,11 @@ function ShortcutMenu() {
         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 430, damping: 31 }}>
         <p className="pv-eyebrow">Workspace shortcuts</p>
-        <LinkButton variant="quiet" href={ghsubUrl} onClick={() => setOpen(false)}><Captions size={16} /> GHSub Studio</LinkButton>
-        <LinkButton variant="quiet" href={auraWallUrl} onClick={() => setOpen(false)}><MonitorPlay size={16} /> AuraWall</LinkButton>
+        <LinkButton variant="quiet" href={auraPlayUrl} onClick={() => setOpen(false)}><Disc3 size={16} /> AuraPlay</LinkButton>
         <LinkButton variant="quiet" href={radarUrl} onClick={() => setOpen(false)}><Radar size={16} /> AI Session Radar</LinkButton>
-        <LinkButton variant="quiet" href={antigravityUrl} onClick={() => setOpen(false)}><Sparkles size={16} /> Antigravity Presence</LinkButton>
+        <LinkButton variant="quiet" href={ghsubUrl} onClick={() => setOpen(false)}><Captions size={16} /> GHSub Studio</LinkButton>
         <LinkButton variant="quiet" href={healthyUrl} onClick={() => setOpen(false)}><Leaf size={16} /> HealthyCalculator</LinkButton>
-        <LinkButton variant="quiet" href={setupUrl} onClick={() => setOpen(false)}><Terminal size={16} /> Codex setup guide</LinkButton>
+        <LinkButton variant="quiet" href={setupUrl} onClick={() => setOpen(false)}><Disc3 size={16} /> AuraPlay setup &amp; hotkeys</LinkButton>
         <LinkButton variant="quiet" href={profileUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><Github size={16} /> GitHub source</LinkButton>
         <LinkButton variant="quiet" href="./#contact" onClick={() => setOpen(false)}><Mail size={16} /> Get in touch</LinkButton>
       </motion.div>}
@@ -73,9 +72,9 @@ function ShortcutMenu() {
 }
 
 const workspaceFacts: readonly Fact[] = [
-  { label: 'My projects', value: '06', note: 'GHSub · AuraWall · Radar · Codex · Healthy · Antigravity', Icon: FolderCode, href: './#projects', spotlight: true },
-  { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · Direct3D 11 · Electron · SPA', Icon: Monitor, href: './#projects' },
-  { label: 'Stack', value: 'C# · React · AI', note: 'Direct3D 11 · Electron · Python · TypeScript', Icon: Braces, href: './#about' },
+  { label: 'My projects', value: '04', note: 'AuraPlay · Healthy · AI Session Radar · GHSub', Icon: FolderCode, href: './#projects', spotlight: true },
+  { label: 'Platforms', value: 'Win · Web', note: 'Windows x64 · WASAPI · Electron · SPA', Icon: Monitor, href: './#projects' },
+  { label: 'Stack', value: 'C# · React · AI', note: 'WinForms · Electron · Python · TypeScript', Icon: Braces, href: './#about' },
   { label: 'Source code', value: 'GitHub', note: '25020616 · open source', Icon: GitFork, href: profileUrl, external: true },
 ]
 
@@ -115,7 +114,7 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
       description="I build software and share my projects here."
       actions={<>
         <LinkButton variant="secondary" href="./#projects"><FolderCode size={16} /> My projects</LinkButton>
-        <LinkButton variant="primary" href={downloadUrl}><ArrowDownToLine size={16} /> Download for Windows</LinkButton>
+        <LinkButton variant="primary" href={downloadUrl}><ArrowDownToLine size={16} /> Download AuraPlay</LinkButton>
       </>} />
     <RevealRow className="pv-facts" aria-label="Workspace at a glance">
       {workspaceFacts.map(fact => <FactCard key={fact.label} fact={fact} />)}
@@ -125,13 +124,13 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
         <div className="pv-feature-body">
           <div className="pv-panel-top"><span className="pv-index">#01</span><span className="pv-eyebrow">Featured project</span></div>
           <div className="pv-feature-title">
-            <span className="pv-feature-mark"><Terminal size={22} strokeWidth={1.8} /></span>
-            <h2>Codex <em className="float-text float-secondary">Presence</em></h2>
+            <span className="pv-feature-mark"><Disc3 size={22} strokeWidth={1.8} /></span>
+            <h2>Aura<em className="float-text float-secondary">Play</em></h2>
           </div>
-          <p>Show your Codex activity on Discord.</p>
-          <LinkButton variant="quiet" className="pv-feature-link" href={productUrl}>Explore Codex Presence <ArrowUpRight size={16} /></LinkButton>
+          <p>Spatial Liquid Glass Spotify stage, word-by-word lyrics, live music wallpaper &amp; 200% audio booster.</p>
+          <LinkButton variant="quiet" className="pv-feature-link" href={auraPlayUrl}>Explore AuraPlay <ArrowUpRight size={16} /></LinkButton>
         </div>
-        <ProjectImage preview="codex" href={productUrl} openLabel="View Codex Presence" zoomLabel="Enlarge the Codex Presence screenshot" onZoom={onZoom} className="pv-feature-image" />
+        <ProjectImage preview="auraplay" href={auraPlayUrl} openLabel="View AuraPlay" zoomLabel="Enlarge the AuraPlay screenshot" onZoom={onZoom} className="pv-feature-image" />
       </Card>
       <Card className="pv-command">
         <div className="pv-panel-top"><span className="pv-index">#02</span><span className="pv-eyebrow">Quick navigation</span></div>
@@ -146,9 +145,9 @@ function Home({ onSearch, onZoom }: Pick<PortfolioProps, 'onSearch' | 'onZoom'>)
       </Card>
     </RevealRow>
     <RevealRow className="pv-resource-row" aria-label="Project shortcuts">
+      <ResourceCard icon={Radar} label="AI Session Radar" detail="Codex & Antigravity Rich Presence for Discord · Search · Vault" href={radarUrl} />
       <ResourceCard icon={Captions} label="GHSub Studio" detail="AI Hardsub/Watermark → ZuuSub · RTX Voice Cloning" href={ghsubUrl} />
-      <ResourceCard icon={MonitorPlay} label="AuraWall" detail="~13 MB RAM · 0% GPU Game Freeze · AMD CAS <2K" href={auraWallUrl} />
-      <ResourceCard icon={FolderCode} label="All projects (#01 – #06)" detail="GHSub · AuraWall · Radar · Codex · Healthy · Antigravity" href="./#projects" />
+      <ResourceCard icon={FolderCode} label="All projects (#01 – #04)" detail="AuraPlay · HealthyCalculator · AI Session Radar · GHSub Studio" href="./#projects" />
     </RevealRow>
   </>
 }
@@ -185,29 +184,31 @@ type ProjectShowcase = {
 
 const projectShowcases: readonly ProjectShowcase[] = [
   {
-    id: 'codex-presence',
+    id: 'auraplay',
     index: '#01',
     category: 'Desktop application',
-    Icon: Terminal,
-    title: 'Codex Presence',
-    subtitle: 'C# · WinForms · Windows x64',
-    url: productUrl,
-    openLabel: 'Open Codex Presence',
-    zoomLabel: 'Enlarge the Codex Presence screenshot',
-    preview: 'codex',
-    description: 'Share Codex desktop activity on Discord. Preview your status, choose which model details to show, and pause sharing anytime.',
-    ctaLabel: 'Explore project',
+    Icon: Disc3,
+    title: 'AuraPlay',
+    subtitle: 'C# · SMTC · WASAPI Loopback · Windows 10/11',
+    url: auraPlayUrl,
+    openLabel: 'Open AuraPlay',
+    zoomLabel: 'Enlarge the AuraPlay screenshot',
+    preview: 'auraplay',
+    description: 'Spatial Liquid Glass Spotify stage with zero-auth instant Spotify sync, Apple Music Sing / KRC word-by-word lyrics, live desktop music wallpaper, draggable floating mini-player, and a native 0% → 200% WASAPI audio booster.',
+    ctaLabel: 'Explore AuraPlay',
     detailsEyebrow: 'Release details',
-    detailsLead: 'Codex desktop',
-    detailsEmphasis: '× Discord',
+    detailsLead: 'Spotify Stage',
+    detailsEmphasis: '× Liquid Glass',
     specs: [
-      { Icon: Monitor, label: 'Platform', value: 'Windows x64' },
-      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-11-29">Nov 29, 2026</time> },
-      { Icon: FolderCode, label: 'Format', value: 'Portable ZIP' },
+      { Icon: Monitor, label: 'Platform', value: 'Windows 11 / 10 x64' },
+      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-12-13">Dec 13, 2026</time> },
+      { Icon: Activity, label: 'Highlights', value: 'Word Lyrics · Wallpaper · 200% Boost' },
+      { Icon: FolderCode, label: 'Format', value: '1-Click Installer (1.83 MiB)' },
     ],
     detailsActions: [
-      { label: 'Setup guide', href: setupUrl },
-      { label: 'Source code', href: repoUrl, external: true },
+      { label: 'Setup & hotkeys', href: setupUrl },
+      { label: 'Download Setup.exe', href: auraPlayInstaller, external: true, variant: 'primary' },
+      { label: 'Source on GitHub', href: auraPlayRepoUrl, external: true },
     ],
   },
   {
@@ -237,53 +238,25 @@ const projectShowcases: readonly ProjectShowcase[] = [
     ],
   },
   {
-    id: 'antigravity-presence',
-    index: '#03',
-    category: 'Desktop application',
-    Icon: Sparkles,
-    title: 'Antigravity Presence',
-    subtitle: 'C# · WinForms · Windows x64',
-    url: antigravityUrl,
-    openLabel: 'Open Antigravity Presence',
-    zoomLabel: 'Enlarge the Antigravity Presence screenshot',
-    preview: 'antigravity',
-    description: 'Share live Antigravity desktop phases, model, fresh tokens, cache hit percentage, context size, and cumulative session counters to Discord with a Navy Spatial Glass UI.',
-    ctaLabel: 'Explore project',
-    detailsEyebrow: 'Release details',
-    detailsLead: 'Antigravity',
-    detailsEmphasis: '× Discord',
-    specs: [
-      { Icon: Monitor, label: 'Platform', value: 'Windows x64' },
-      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-11-29">Nov 29, 2026</time> },
-      { Icon: Activity, label: 'Telemetry', value: 'Fresh · Cache · Context' },
-      { Icon: Scale, label: 'License', value: 'MIT Open Source' },
-    ],
-    detailsActions: [
-      { label: 'Setup guide', href: antigravityUrl + '#setup' },
-      { label: 'Download ZIP', href: antigravityReleaseZip, external: true, variant: 'primary' },
-      { label: 'Source on GitHub', href: antigravityRepoUrl, external: true },
-    ],
-  },
-  {
     id: 'ai-session-radar',
-    index: '#04',
+    index: '#03',
     category: 'Desktop application',
     Icon: Radar,
     title: 'AI Session Radar',
-    subtitle: 'C# · WinForms · SQLite FTS5 · Windows x64',
+    subtitle: 'Codex and Antigravity Rich Presence for Discord · C# · SQLite FTS5',
     url: radarUrl,
     openLabel: 'Open AI Session Radar',
     zoomLabel: 'Enlarge the AI Session Radar screenshot',
     preview: 'radar',
-    description: 'All-in-one productivity hub for Antigravity & Codex: Alt+Space FTS5 search, token & cache telemetry, zero-waste quota resume, Account Vault snapshots, and integrated Antigravity Discord Rich Presence.',
+    description: 'All-in-one productivity hub for Codex and Antigravity Rich Presence for Discord: Alt+Space FTS5 session search, token & cache telemetry, zero-waste quota resume, Account Vault snapshots, and live Discord IPC presence.',
     ctaLabel: 'Explore project',
     detailsEyebrow: 'Release details',
-    detailsLead: 'Antigravity × Codex',
-    detailsEmphasis: 'Command Hub',
+    detailsLead: 'Codex & Antigravity',
+    detailsEmphasis: 'Rich Presence + Hub',
     specs: [
       { Icon: Monitor, label: 'Platform', value: 'Windows x64' },
       { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-11-30">Nov 30, 2026</time> },
-      { Icon: Activity, label: 'Core suite', value: 'Search · Cache · Vault · RPC' },
+      { Icon: Activity, label: 'Core suite', value: 'Discord RPC · Search · Cache · Vault' },
       { Icon: Scale, label: 'License', value: 'MIT Open Source' },
     ],
     detailsActions: [
@@ -293,36 +266,8 @@ const projectShowcases: readonly ProjectShowcase[] = [
     ],
   },
   {
-    id: 'aurawall',
-    index: '#05',
-    category: 'Desktop application',
-    Icon: MonitorPlay,
-    title: 'AuraWall',
-    subtitle: 'C# · Direct3D 11 · HLSL · Media Foundation · Windows x64',
-    url: auraWallUrl,
-    openLabel: 'Open AuraWall',
-    zoomLabel: 'Enlarge the AuraWall Studio screenshot',
-    preview: 'aurawall',
-    description: 'Ultra-light Windows live wallpaper engine (~13 MB RAM) with Zero-VRAM Game Mode Freeze (video turns into a 0% GPU static image in games and resumes at the exact second), automatic AMD FidelityFX CAS sharpening below 2K, 6 built-in 4K shaders, and hover-to-play video previews.',
-    ctaLabel: 'Explore AuraWall',
-    detailsEyebrow: 'Release details',
-    detailsLead: 'Direct3D 11',
-    detailsEmphasis: 'Live Wallpapers',
-    specs: [
-      { Icon: Monitor, label: 'Platform', value: 'Windows 11 24H2 / 10 x64' },
-      { Icon: CalendarDays, label: 'Release date', value: <time dateTime="2026-12-02">Dec 2, 2026</time> },
-      { Icon: Activity, label: 'Engine', value: '~13 MB RAM · 0% GPU Freeze · CAS <2K' },
-      { Icon: Scale, label: 'License', value: 'MIT Open Source' },
-    ],
-    detailsActions: [
-      { label: 'Setup guide', href: auraWallUrl + '#setup' },
-      { label: 'Download ZIP', href: auraWallReleaseZip, external: true, variant: 'primary' },
-      { label: 'Source on GitHub', href: auraWallRepoUrl, external: true },
-    ],
-  },
-  {
     id: 'ghsub-studio',
-    index: '#06',
+    index: '#04',
     category: 'Desktop application',
     Icon: Captions,
     title: 'GHSub Studio',
@@ -392,7 +337,7 @@ function Projects({ onZoom }: Pick<PortfolioProps, 'onZoom'>) {
       description="Small ideas turned into desktop and web tools you can open and use every day."
       actions={<>
         <LinkButton variant="secondary" href={profileUrl} target="_blank" rel="noopener noreferrer"><Github size={17} /> All on GitHub</LinkButton>
-        <LinkButton variant="primary" href={healthyUrl}><Leaf size={16} /> HealthyCalculator</LinkButton>
+        <LinkButton variant="primary" href={auraPlayUrl}><Disc3 size={16} /> AuraPlay</LinkButton>
       </>} />
     {projectShowcases.map(project => <ProjectRow key={project.id} project={project} onZoom={onZoom} />)}
   </>
@@ -408,7 +353,7 @@ function About() {
         <div className="pv-about-avatar float-text float-secondary" aria-hidden>GH</div>
         <h2>Nguyễn Gia Huy</h2>
         <p>I’m Nguyễn Gia Huy. I write software, experiment with interfaces, and care about the details that make everyday work easier.</p>
-        <p>I built AI Session Radar, Codex Presence, and Antigravity Presence to power local AI session search, token/cache telemetry, quota recovery, account snapshots, and Discord Rich Presence, alongside HealthyCalculator for gram-level nutrition and cloud-synced meal logs.</p>
+        <p>I built AuraPlay for Spatial Liquid Glass Spotify lyrics, live music wallpapers, and 200% audio boosting; AI Session Radar for Codex and Antigravity Rich Presence for Discord, local session search, token telemetry, and Account Vault snapshots; GHSub Studio for AI video localization; and HealthyCalculator for gram-level nutrition tracking.</p>
       </Card>
       <Card className="pv-about-tools">
         <div className="pv-panel-top"><span className="pv-index">#01</span><span className="pv-eyebrow">Toolkit</span></div>

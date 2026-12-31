@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Captions, Check, ChevronDown, Code2, Command, FlaskConical, FolderKanban, Github, House, Leaf, Mail, Menu, MonitorPlay, Moon, Pause, Play, Radar, Search, Share2, Sparkles, Sun, Terminal, UserRound } from 'lucide-react'
-import { antigravityUrl, auraWallUrl, email, ghsubUrl, healthyUrl, previewImages, productUrl, profileUrl, radarUrl, searchItems, viewFromHash, type PreviewKey, type SearchItemIcon, type View } from './data'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Captions, Check, ChevronDown, Code2, Command, Disc3, FlaskConical, FolderKanban, Github, House, Leaf, Mail, Menu, Moon, Pause, Play, Radar, Search, Share2, Sun, Terminal, UserRound } from 'lucide-react'
+import { auraPlayUrl, email, ghsubUrl, healthyUrl, previewImages, profileUrl, radarUrl, searchItems, viewFromHash, type PreviewKey, type SearchItemIcon, type View } from './data'
 import { Button, cascade, ease, LinkButton, Modal, spring, Tabs } from './ui'
 import { PortfolioView } from './Views'
 
@@ -137,11 +137,9 @@ export function App() {
             </Button>
             <Popover label="Workspace" open={menu === 'workspace'}>
               <LinkButton variant="quiet" href="/#projects" onClick={event => navigate(event, '/#projects')}><FolderKanban size={16}/> My projects</LinkButton>
-              <LinkButton variant="quiet" href={ghsubUrl}><Captions size={16}/> GHSub Studio <ArrowUpRight size={13}/></LinkButton>
-              <LinkButton variant="quiet" href={auraWallUrl}><MonitorPlay size={16}/> AuraWall <ArrowUpRight size={13}/></LinkButton>
+              <LinkButton variant="quiet" href={auraPlayUrl}><Disc3 size={16}/> AuraPlay <ArrowUpRight size={13}/></LinkButton>
               <LinkButton variant="quiet" href={radarUrl}><Radar size={16}/> AI Session Radar <ArrowUpRight size={13}/></LinkButton>
-              <LinkButton variant="quiet" href={productUrl}><Terminal size={16}/> Codex Presence <ArrowUpRight size={13}/></LinkButton>
-              <LinkButton variant="quiet" href={antigravityUrl}><Sparkles size={16}/> Antigravity Presence <ArrowUpRight size={13}/></LinkButton>
+              <LinkButton variant="quiet" href={ghsubUrl}><Captions size={16}/> GHSub Studio <ArrowUpRight size={13}/></LinkButton>
               <LinkButton variant="quiet" href={healthyUrl}><Leaf size={16}/> HealthyCalculator <ArrowUpRight size={13}/></LinkButton>
               <LinkButton variant="quiet" href="/crm/"><FlaskConical size={16}/> Code XR CRM <ArrowUpRight size={13}/></LinkButton>
               <Button variant="quiet" onClick={toggleTheme}>{dark ? <Sun size={16}/> : <Moon size={16}/>} {dark ? 'Switch to light theme' : 'Switch to dark theme'}</Button>
@@ -159,11 +157,9 @@ export function App() {
             <Button variant="icon" aria-label="Open navigation menu" aria-expanded={menu === 'mobile'} onClick={event => openMenu('mobile', event.currentTarget)}><Menu size={19}/></Button>
             <Popover label="Navigation menu" open={menu === 'mobile'} alignRight>
               {navigation.map(({ key, name, href, Icon }) => <LinkButton variant="quiet" key={key} href={href} onClick={event => navigate(event, href)}><Icon size={16}/> {name}</LinkButton>)}
-              <LinkButton variant="quiet" href={ghsubUrl}><Captions size={16}/> GHSub Studio</LinkButton>
-              <LinkButton variant="quiet" href={auraWallUrl}><MonitorPlay size={16}/> AuraWall</LinkButton>
+              <LinkButton variant="quiet" href={auraPlayUrl}><Disc3 size={16}/> AuraPlay</LinkButton>
               <LinkButton variant="quiet" href={radarUrl}><Radar size={16}/> AI Session Radar</LinkButton>
-              <LinkButton variant="quiet" href={productUrl}><Terminal size={16}/> Codex Presence</LinkButton>
-              <LinkButton variant="quiet" href={antigravityUrl}><Sparkles size={16}/> Antigravity Presence</LinkButton>
+              <LinkButton variant="quiet" href={ghsubUrl}><Captions size={16}/> GHSub Studio</LinkButton>
               <LinkButton variant="quiet" href={healthyUrl}><Leaf size={16}/> HealthyCalculator</LinkButton>
               <LinkButton variant="quiet" href="/crm/"><FlaskConical size={16}/> Code XR CRM</LinkButton>
               <Button variant="quiet" onClick={toggleTheme}>{dark ? <Sun size={16}/> : <Moon size={16}/>} {dark ? 'Light theme' : 'Dark theme'}</Button>
@@ -174,7 +170,7 @@ export function App() {
       </div>
       <motion.div className="chrome-bottom" {...boot(.20)}>
         <Tabs<View> value={view} items={innerNavigation} onNavigate={navigate} />
-        <motion.a className="workspace-status" aria-label="Open AI Session Radar" href={radarUrl} {...boot(.24)}><span aria-hidden/> AI Session Radar <ArrowUpRight size={12}/></motion.a>
+        <motion.a className="workspace-status" aria-label="Open AuraPlay" href={auraPlayUrl} {...boot(.24)}><span aria-hidden/> AuraPlay v1.0 <ArrowUpRight size={12}/></motion.a>
       </motion.div>
     </motion.header>
 
@@ -187,7 +183,7 @@ export function App() {
       </AnimatePresence>
     </main>
 
-    <footer className="app-footer"><span>© {new Date().getFullYear()} <strong>Nguyễn Gia Huy</strong></span><div><a href={ghsubUrl}>GHSub Studio <ArrowUpRight size={12}/></a><a href={auraWallUrl}>AuraWall <ArrowUpRight size={12}/></a><a href={radarUrl}>AI Session Radar</a><a href={antigravityUrl}>Antigravity Presence</a><a href={healthyUrl}>HealthyCalculator <ArrowUpRight size={12}/></a><a href="/crm/">Code XR CRM</a><a href={profileUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={12}/></a><a href={'mailto:' + email}>Contact <ArrowUpRight size={12}/></a></div></footer>
+    <footer className="app-footer"><span>© {new Date().getFullYear()} <strong>Nguyễn Gia Huy</strong></span><div><a href={auraPlayUrl}>AuraPlay</a><a href={radarUrl}>AI Session Radar</a><a href={ghsubUrl}>GHSub Studio <ArrowUpRight size={12}/></a><a href={healthyUrl}>HealthyCalculator <ArrowUpRight size={12}/></a><a href="/crm/">Code XR CRM</a><a href={profileUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={12}/></a><a href={'mailto:' + email}>Contact <ArrowUpRight size={12}/></a></div></footer>
     {dialog === 'search' && <SearchPalette onClose={() => setDialog(undefined)}/>}
     {dialog && dialog !== 'search' && (() => {
       const preview = previewImages[dialog]
@@ -208,11 +204,9 @@ function Popover({ open, label, alignRight, children }: { open: boolean; label: 
 }
 
 const searchIcons: Record<SearchItemIcon, typeof Terminal> = {
+  auraplay: Disc3,
   ghsub: Captions,
-  aurawall: MonitorPlay,
   radar: Radar,
-  codex: Terminal,
-  antigravity: Sparkles,
   healthy: Leaf,
   about: UserRound,
   contact: Mail,
@@ -229,7 +223,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
   return <Modal title="Search the site" onClose={onClose} className="search-dialog">
     <div className="palette-search"><Search size={19}/>
       <input autoFocus role="combobox" aria-label="Search the site" aria-autocomplete="list" aria-expanded="true" aria-controls={id}
-        aria-activedescendant={matches[active] ? id + '-' + active : undefined} placeholder="Try “Antigravity”, “Codex”, “Healthy”, or “download”…"
+        aria-activedescendant={matches[active] ? id + '-' + active : undefined} placeholder="Try “AuraPlay”, “Radar”, “GHSub”, or “download”…"
         value={query} onChange={event => { setQuery(event.target.value); setActive(0) }}
         onKeyDown={event => {
           if (event.nativeEvent.isComposing || !matches.length) return
@@ -252,7 +246,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
         </a>
       })}
     </div>
-    {!matches.length && <p className="no-results" role="status">No results. Try “Antigravity”, “Codex”, “Healthy”, or “download”.</p>}
+    {!matches.length && <p className="no-results" role="status">No results. Try “AuraPlay”, “Radar”, “GHSub”, or “download”.</p>}
     <div className="palette-footer"><span><ArrowUp size={12}/><ArrowDown size={12}/> Navigate</span><span><kbd>Enter</kbd> Open result</span><span><kbd>Esc</kbd> Close</span></div>
   </Modal>
 }

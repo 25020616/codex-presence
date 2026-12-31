@@ -37,8 +37,10 @@ async function writeHtmlWithSri(srcHtmlPath, dstHtmlPath, baseDir) {
 
   const injectIntegrity = async (tag, attr, assetUrl) => {
     if (!assetUrl || /^(https?:|data:|blob:)/i.test(assetUrl)) return tag
-    const rel = assetUrl.replace(/^\.?\//, '')
-    const abs = path.resolve(baseDir, rel)
+    const cleanUrl = assetUrl.split(/[?#]/)[0]
+    const abs = cleanUrl.startsWith('/')
+      ? path.join(site, cleanUrl.slice(1))
+      : path.resolve(baseDir, cleanUrl)
     const sri = await computeSri(abs)
     let updated = tag.replace(/\s+integrity="[^"]*"/gi, '').replace(/\s+crossorigin(?:="[^"]*")?/gi, '')
     updated = updated.replace(
@@ -77,3 +79,5 @@ await copyFile(path.join(app, 'node_modules/@fontsource/instrument-serif/LICENSE
 
 await writeHtmlWithSri(path.join(crmBuild, 'index.html'), path.join(site, 'crm', 'index.html'), path.join(site, 'crm'))
 await writeHtmlWithSri(path.join(portfolioBuild, 'index.html'), path.join(site, 'index.html'), site)
+await writeHtmlWithSri(path.join(site, 'auraplay', 'index.html'), path.join(site, 'auraplay', 'index.html'), path.join(site, 'auraplay'))
+await writeHtmlWithSri(path.join(site, 'ai-session-radar', 'index.html'), path.join(site, 'ai-session-radar', 'index.html'), path.join(site, 'ai-session-radar'))
