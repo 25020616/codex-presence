@@ -9,9 +9,9 @@ const siteDir = path.resolve(appDir, '..')
 const htmlTargets = [
   { file: 'index.html', requireSri: true, baseDir: siteDir },
   { file: 'crm/index.html', requireSri: true, baseDir: path.join(siteDir, 'crm') },
-  { file: 'ai-session-radar/index.html', requireSri: false, baseDir: path.join(siteDir, 'ai-session-radar') },
-  { file: 'antigravity-presence/index.html', requireSri: false, baseDir: path.join(siteDir, 'antigravity-presence') },
-  { file: 'codex-presence.html', requireSri: false, baseDir: siteDir },
+  { file: 'ai-session-radar/index.html', requireSri: true, baseDir: path.join(siteDir, 'ai-session-radar') },
+  { file: 'antigravity-presence/index.html', requireSri: true, baseDir: path.join(siteDir, 'antigravity-presence') },
+  { file: 'codex-presence.html', requireSri: true, baseDir: siteDir },
 ]
 
 const errors = []
@@ -58,8 +58,10 @@ for (const target of htmlTargets) {
         errors.push(`${target.file}: Missing SHA-384 SRI integrity attribute on ${item.url}`)
         continue
       }
-      const rel = item.url.replace(/^\.?\//, '')
-      const assetPath = path.resolve(target.baseDir, rel)
+      const cleanUrl = item.url.split(/[?#]/)[0]
+      const assetPath = cleanUrl.startsWith('/')
+        ? path.join(siteDir, cleanUrl.slice(1))
+        : path.resolve(target.baseDir, cleanUrl)
       const assetBuf = await readFile(assetPath)
       if (assetBuf.includes(0x0d)) {
         errors.push(`${target.file}: Asset ${item.url} contains CR (CRLF) bytes; must be LF for SRI parity`)

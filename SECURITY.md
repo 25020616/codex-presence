@@ -11,7 +11,7 @@ If you discover a security, privacy, or integrity issue affecting **giahuydevtra
 
 - **HTTPS Enforced:** All sites redirect HTTP to HTTPS over TLS.
 - **Content Security Policy (CSP):** Strict per-app CSP policies block unauthorized script execution, object plugins, base hijacking, and unexpected form destinations.
-- **Subresource Integrity (SRI):** Production JS and CSS bundles for the root portfolio (`/`) and CRM (`/crm/`) are verified with SHA-384 integrity hashes.
+- **Subresource Integrity (SRI):** Production JS and CSS assets across `giahuydevtrai.online` (`/`, `/crm/`, `/ai-session-radar/`, `/antigravity-presence/`, `/codex-presence.html`) and subdomains (`codexpresence`, `aurawallpaper`, `ghsubstudio`, `ghstudy`, `healthycalculator`) are verified with SHA-384 integrity hashes.
 - **Link & Referrer Hardening:** External `target="_blank"` links enforce `rel="noopener noreferrer"` and all pages set `strict-origin-when-cross-origin`.
 - **Clickjacking Protection:** Cross-origin framing is blocked on production domains.
 - **Download Integrity:** Desktop releases publish SHA-256 checksums for binary verification.
